@@ -30,4 +30,6 @@ Five Astro content collections. `clouds` and `sky-optics` are first-class with t
 
 ## License
 
-To be chosen. The intent is MIT for code and CC-BY-4.0 for content (text + original images); until a LICENSE file lands, treat the repository as all-rights-reserved.
+- **Source code** — [MIT](./LICENSE).
+- **Written content** (prose entries, CONTEXT.md, ADRs, documentation) — [CC-BY-4.0](./LICENSE-CONTENT.md).
+- **Third-party photographs** — each declares its own license via the `licenseSpdx` frontmatter field; attribution appears on the page and in the site's `/credits/` roster.
