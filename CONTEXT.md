@@ -1,0 +1,40 @@
+# CONTEXT
+
+> "The sky is free for all."
+
+## What this project is
+
+A free, open-source bilingual (PT + EN) website that teaches people to identify clouds and read the sky for short-term weather prediction. No ads, no accounts, hostable on free static tiers. Primary audience: casual curious adults; secondary: practical sky-readers (hikers, sailors, farmers). Scope: all WMO cloud genera, species, varieties, accessory and supplementary features, special clouds, plus atmospheric optical phenomena.
+
+## Glossary
+
+This file is a glossary and only a glossary — no implementation details, no roadmap, no spec. Add a term here when its meaning has been resolved. If you need to record a decision with trade-offs, write an ADR in `docs/adr/` instead.
+
+### Project terms
+
+- **Sky-reading** (PT: *leitura do céu*) — the UI/marketing name for the feature that teaches short-horizon weather prediction from direct cloud observation. The formal meteorological term for this is **nowcasting**. Use *sky-reading* / *leitura do céu* in UI copy, menu labels, and headings; use *nowcasting* inside explanatory content so curious users meet the real word.
+- **Nowcasting** — formal meteorological term for very short-term (0–6 h) weather prediction from direct observation. Paired with *sky-reading* per above; never used as the primary UI label.
+- **Cloud** — a hydrometeor made of water droplets or ice crystals suspended in the atmosphere. One of the two first-class content entities on the site (the other is `OpticalPhenomenon`). Modeled as its own Astro content collection with fields including `genus`, `species`, `variety`, `altitudeLayer`.
+- **OpticalPhenomenon** — an atmospheric optical effect such as a halo, parhelion, corona, iridescence, crepuscular/anticrepuscular ray, sun pillar, glory, or Fata Morgana. *Not a cloud* — it is a light effect, usually caused by refraction, reflection, or diffraction in ice crystals, water droplets, or air layers. Modeled as its own Astro content collection, parallel to `Cloud`.
+- **Guided path** (PT: *trilha guiada*) — the optional first-visitor track that walks a new user through a short, hand-picked sequence of clouds and a quiz before releasing them into the full catalog. Overlay on the reference catalog, never a replacement. Progress persists in `localStorage`; no accounts.
+
+### WMO cloud taxonomy (authoritative — do not drift)
+
+- **Genus** — one of the 10 canonical cloud families: *Cirrus*, *Cirrocumulus*, *Cirrostratus*, *Altocumulus*, *Altostratus*, *Nimbostratus*, *Stratocumulus*, *Stratus*, *Cumulus*, *Cumulonimbus*. Every `Cloud` entry belongs to exactly one genus.
+- **Species** — subdivision of a genus by shape or internal structure (e.g., *fibratus*, *uncinus*, *lenticularis*, *humilis*, *congestus*, *calvus*, *capillatus*). Each species is valid only for certain genera.
+- **Variety** — a modifier describing arrangement or transparency (e.g., *intortus*, *undulatus*, *radiatus*, *lacunosus*, *duplicatus*, *translucidus*, *opacus*). Multiple varieties may apply to a single cloud simultaneously.
+- **Supplementary feature** — a secondary feature attached to a cloud (e.g., *mamma*, *incus*, *arcus*, *tuba*, *virga*, *praecipitatio*, *cavum*, *murus*, *cauda*).
+- **Accessory cloud** — a smaller cloud associated with a larger parent cloud (e.g., *pannus*, *pileus*, *velum*, *flumen*).
+- **Mother cloud** — the predecessor cloud a new one developed from. Expressed as **genitus** (born from a part of the mother cloud) or **mutatus** (transformed from the whole of the mother cloud).
+- **Special cloud** — a cloud formed by specific non-ordinary causes (e.g., *flammagenitus* from wildfires, *homogenitus* from human activity such as contrails, *silvagenitus* from forests, *cataractagenitus* from waterfalls).
+
+### Sky layout
+
+- **Altitude layer / étage** — the vertical band of the troposphere a cloud occupies. Four values: **High** (≳ 5 km in temperate latitudes), **Mid** (~2–7 km), **Low** (≲ 2 km), **Vertical** (spans multiple layers; *Cumulus*, *Cumulonimbus*, *Nimbostratus*). The primary navigation axis of the catalog (see ADR-0003).
+
+## Rules of use
+
+- Prefer *sky-reading* / *leitura do céu* in UI chrome; use the formal WMO term inside article bodies.
+- Write Latin cloud names in italics (e.g., *Cumulus humilis*, *Altocumulus lenticularis*).
+- Never model an optical phenomenon as a cloud or vice-versa, even for UI convenience.
+- Keep this file a glossary. Decisions with trade-offs go in `docs/adr/`.

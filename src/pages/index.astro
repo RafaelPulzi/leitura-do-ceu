@@ -1,0 +1,24 @@
+---
+// Local-dev fallback for the root locale redirect.
+// In production the Cloudflare Pages Function at `functions/index.ts` intercepts
+// GET / and 302-redirects based on the Accept-Language header. Pages Functions
+// do not run during `astro dev`, so this page covers the dev case with a
+// client-side redirect (and a noscript meta-refresh fallback).
+---
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <title>Leitura do céu — Sky-reading</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <script is:inline>
+      const prefersEn = (navigator.language || 'pt').toLowerCase().startsWith('en');
+      location.replace(prefersEn ? '/en/' : '/pt/');
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/pt/" /></noscript>
+  </head>
+  <body>
+    <p>Redirecting to <a href="/pt/">/pt/</a> or <a href="/en/">/en/</a>…</p>
+  </body>
+</html>
