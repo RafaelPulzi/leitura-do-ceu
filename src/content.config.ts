@@ -1,5 +1,6 @@
-import { defineCollection, reference, z } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const photo = z.object({
   src: z.string(),
@@ -7,7 +8,7 @@ const photo = z.object({
   caption: z.string().optional(),
   author: z.string(),
   licenseSpdx: z.string(),
-  sourceUrl: z.string().url(),
+  sourceUrl: z.url(),
   location: z.string().optional(),
   dateTaken: z.string().optional(),
 });
