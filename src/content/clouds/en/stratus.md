@@ -7,12 +7,14 @@ layer: low
 summary: A low, gray, uniform layer of cloud that covers the sky like a dropped ceiling, often bringing drizzle and reduced visibility.
 weatherReading: Overcast, stable weather, usually with light drizzle. When it burns off through the morning, better weather often follows. When it touches the ground, we call it fog.
 photos:
-  - src: ./stratus-placeholder.jpg
-    alt: An unbroken stratus layer covering a winter sky, with reduced visibility over the countryside.
-    caption: "TODO: replace with a real photo of a stratus layer."
-    author: "TODO — set when the real photo is added"
-    licenseSpdx: CC-BY-4.0
-    sourceUrl: https://commons.wikimedia.org/wiki/Category:Stratus
+  - src: ./stratus-vodno.jpg
+    alt: An unbroken stratus layer covering the sky above Mount Vodno in Skopje, with reduced visibility into the distance.
+    caption: Stratus layer above Vodno, Skopje (North Macedonia), looking south.
+    author: kallerna
+    licenseSpdx: CC-BY-SA-4.0
+    sourceUrl: https://commons.wikimedia.org/wiki/File:Stratus_clouds_Vodno_4.jpg
+    location: "Vodno, Skopje, North Macedonia"
+    dateTaken: "2025-01-19"
 ---
 
 If you've ever glanced out of a window on a gray, overcast day where the whole sky looks like a single sheet of diffuse light, you were probably looking at **stratus**. It's the lowest-slung cloud in the sky: a nearly uniform low layer that hides the sun and the blue behind a flat gray blanket. The name comes from the Latin *stratus* — "spread out," "layered."

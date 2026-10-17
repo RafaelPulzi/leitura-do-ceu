@@ -7,12 +7,14 @@ layer: low
 summary: Uma camada baixa, cinza e uniforme que cobre o céu como um teto rebaixado, muitas vezes trazendo garoa e visibilidade reduzida.
 weatherReading: Tempo encoberto e estável, em geral com garoa fraca. Quando se dissipa pela manhã, costuma abrir espaço para um dia melhor. Se encosta no solo, chama-se neblina.
 photos:
-  - src: ./stratus-placeholder.jpg
-    alt: Uma camada contínua de estrato cobrindo todo o céu numa manhã de inverno, com visibilidade reduzida sobre o campo.
-    caption: "TODO: substituir por uma fotografia real de uma camada de estrato."
-    author: "TODO — a definir ao adicionar a foto"
-    licenseSpdx: CC-BY-4.0
-    sourceUrl: https://commons.wikimedia.org/wiki/Category:Stratus
+  - src: ./stratus-vodno.jpg
+    alt: Uma camada contínua de estrato cobrindo todo o céu acima da montanha Vodno, em Skopje, com visibilidade reduzida à distância.
+    caption: Camada de estrato acima de Vodno, Skopje (Macedônia do Norte), olhando para o sul.
+    author: kallerna
+    licenseSpdx: CC-BY-SA-4.0
+    sourceUrl: https://commons.wikimedia.org/wiki/File:Stratus_clouds_Vodno_4.jpg
+    location: "Vodno, Skopje, Macedônia do Norte"
+    dateTaken: "2025-01-19"
 ---
 
 Se você já olhou pela janela num dia cinzento, de céu totalmente coberto e luz difusa, provavelmente estava vendo **estrato**. É a nuvem mais rasteira do céu: uma camada quase uniforme, baixa, que esconde o sol e o azul atrás de uma manta cinza. O nome vem do latim *stratus* — "estendido", "em camada".
