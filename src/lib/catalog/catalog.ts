@@ -249,7 +249,8 @@ export interface FilterCriteria {
  * is preserved from the input model, so output stays deterministic.
  */
 export function filterCatalog(model: CatalogModel, criteria: FilterCriteria = {}): CatalogModel {
-  const needle = criteria.query?.trim() ? fold(criteria.query) : undefined;
+  const trimmedQuery = criteria.query?.trim();
+  const needle = trimmedQuery ? fold(trimmedQuery) : undefined;
   const weatherUse = criteria.weatherUse;
 
   function matches(cloud: CatalogCloud): boolean {

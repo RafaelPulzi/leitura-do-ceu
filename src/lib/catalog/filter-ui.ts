@@ -115,5 +115,9 @@ export function initCatalogFilter(locale: Locale): void {
   search?.addEventListener('input', apply);
   weather?.addEventListener('change', apply);
   reset?.addEventListener('click', resetFilters);
+  // The controls live in a <form role="search">; filtering is live, so a submit
+  // (Enter in the search box) must NOT reload the static page and discard the
+  // query. Suppress it — the current value is already reflected by `apply`.
+  search?.form?.addEventListener('submit', (event) => event.preventDefault());
   apply(); // Seed the result count with the full catalog.
 }

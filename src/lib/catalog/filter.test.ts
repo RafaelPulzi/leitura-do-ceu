@@ -39,6 +39,15 @@ describe('filterCatalog: free-text query', () => {
     expect(allSlugs(filterCatalog(model, { query: 'estrato' }))).toEqual(['estrato']);
   });
 
+  it('ignores surrounding whitespace in the query (trims before matching)', () => {
+    const model = buildCatalogModel(
+      [makeCloudEntry({ id: 'en/stratus', data: { title: 'Stratus', slug: 'stratus', genus: 'stratus' } })],
+      'en',
+    );
+    // A trailing/leading space (e.g. a stray keystroke) must not defeat a match.
+    expect(allSlugs(filterCatalog(model, { query: '  stratus ' }))).toEqual(['stratus']);
+  });
+
   it('matches the Latin genus', () => {
     const model = buildCatalogModel(
       [
