@@ -1,11 +1,8 @@
 ---
 import CatalogLayout from '../../layouts/CatalogLayout.astro';
-import { LAYER_ORDER } from '../../lib/catalog/catalog';
-import { CLOUDS_SEGMENT, LAYER_STRINGS } from '../../lib/catalog/labels';
+import LayerLanding from '../../components/LayerLanding.astro';
 
 const lang = 'pt' as const;
-const segment = CLOUDS_SEGMENT[lang];
-const layers = LAYER_ORDER.map((layer) => ({ layer, ...LAYER_STRINGS[lang][layer] }));
 ---
 
 <CatalogLayout
@@ -15,58 +12,5 @@ const layers = LAYER_ORDER.map((layer) => ({ layer, ...LAYER_STRINGS[lang][layer
   ptHref="/pt/"
   enHref="/en/"
 >
-  <h1>Leitura do céu</h1>
-  <p class="tagline">O céu é livre para todos.</p>
-  <p>
-    Olhe para cima e comece pela altura. O céu se divide em quatro camadas, do
-    chão ao alto — escolha a camada onde está a sua nuvem e veja quem vive lá.
-  </p>
-
-  <nav aria-label="Camadas de altitude">
-    <ul class="layers">
-      {
-        layers.map(({ anchor, label, description }) => (
-          <li>
-            <a href={`/${lang}/${segment}/#${anchor}`}>
-              <span class="layer-name">{label}</span>
-              <span class="layer-desc">{description}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
-
-  <style slot="styles">
-    ul.layers {
-      list-style: none;
-      padding: 0;
-      margin: 16px 0 0;
-      display: grid;
-      gap: 12px;
-    }
-    ul.layers a {
-      display: block;
-      padding: 16px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--card);
-      text-decoration: none;
-      color: inherit;
-    }
-    ul.layers a:hover {
-      border-color: var(--link);
-    }
-    .layer-name {
-      display: block;
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--link);
-      margin-bottom: 4px;
-    }
-    .layer-desc {
-      display: block;
-      color: var(--muted);
-    }
-  </style>
+  <LayerLanding locale={lang} />
 </CatalogLayout>

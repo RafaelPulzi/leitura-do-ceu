@@ -20,6 +20,7 @@
 // where <kind> is "primary" (owned member) or "visitor" (also-appears-in copy).
 
 import { filterCatalog, type CatalogModel } from './catalog';
+import { catalogKey } from './keys';
 import { resultsCount } from './labels';
 import type { Locale } from './fixtures';
 
@@ -28,10 +29,10 @@ function survivingKeys(model: CatalogModel): Set<string> {
   const keys = new Set<string>();
   for (const layer of model) {
     for (const group of layer.groups) {
-      for (const cloud of group.clouds) keys.add(`${layer.layer}:primary:${cloud.id}`);
+      for (const cloud of group.clouds) keys.add(catalogKey(layer.layer, 'primary', cloud.id));
     }
     for (const group of layer.alsoAppearsIn) {
-      for (const cloud of group.clouds) keys.add(`${layer.layer}:visitor:${cloud.id}`);
+      for (const cloud of group.clouds) keys.add(catalogKey(layer.layer, 'visitor', cloud.id));
     }
   }
   return keys;
