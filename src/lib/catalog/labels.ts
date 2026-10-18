@@ -79,3 +79,27 @@ export function latinName(genus: CloudGenus, species?: string): string {
   const capitalised = genus.charAt(0).toUpperCase() + genus.slice(1);
   return species ? `${capitalised} ${species}` : capitalised;
 }
+
+// --- Spanning / "also appears in" copy (ticket #4) -------------------------
+// Vertical-development clouds are listed under their primary layer but also
+// surface under the lower layers they reach into. The distinction is carried in
+// text (ADR-0007: never colour alone): a labelled sub-region plus a per-cloud
+// marker naming the cloud's primary layer.
+
+/** Heading for the visitor sub-region under a layer (visiting clouds follow). */
+export const ALSO_APPEARS_HEADING: Record<Locale, string> = {
+  pt: 'Também alcança esta camada',
+  en: 'Also reaches into this layer',
+};
+
+/** Per-cloud marker on a visitor: names the layer it primarily belongs to. */
+export function visitingFromLabel(locale: Locale, primaryLayer: AltitudeLayer): string {
+  const layer = LAYER_STRINGS[locale][primaryLayer].label;
+  return locale === 'pt' ? `Principalmente ${layer}` : `Primarily ${layer}`;
+}
+
+/** Optional note on a primary member: the other layers it also reaches into. */
+export function alsoAppearsInNote(locale: Locale, layers: AltitudeLayer[]): string {
+  const names = layers.map((layer) => LAYER_STRINGS[locale][layer].label).join(', ');
+  return locale === 'pt' ? `Também alcança: ${names}` : `Also reaches: ${names}`;
+}

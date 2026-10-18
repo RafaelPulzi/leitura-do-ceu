@@ -3,7 +3,14 @@ import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import CatalogLayout from '../../../layouts/CatalogLayout.astro';
 import { buildCatalogModel } from '../../../lib/catalog/catalog';
-import { CLOUDS_SEGMENT, LAYER_STRINGS, latinName } from '../../../lib/catalog/labels';
+import {
+  ALSO_APPEARS_HEADING,
+  CLOUDS_SEGMENT,
+  LAYER_STRINGS,
+  alsoAppearsInNote,
+  latinName,
+  visitingFromLabel,
+} from '../../../lib/catalog/labels';
 
 const lang = 'pt' as const;
 const segment = CLOUDS_SEGMENT[lang];
@@ -39,38 +46,69 @@ function resolvePhoto(id: string, src: string): string | undefined {
   </p>
 
   {
-    model.map(({ layer, groups }) => {
+    model.map(({ layer, groups, alsoAppearsIn }) => {
       const strings = LAYER_STRINGS[lang][layer];
       return (
         <section id={strings.anchor} aria-labelledby={`h-${strings.anchor}`}>
           <h2 id={`h-${strings.anchor}`}>{strings.label}</h2>
           <p class="layer-desc">{strings.description}</p>
-          {groups.length === 0 ? (
+          {groups.length === 0 && alsoAppearsIn.length === 0 && (
             <p class="empty">Ainda não há nuvens nesta camada.</p>
-          ) : (
-            groups.map((group) => (
-              <section class="genus">
-                <h3>{latinName(group.genus)}</h3>
-                <ul class="clouds">
-                  {group.clouds.map((cloud) => {
-                    const photoUrl = resolvePhoto(cloud.id, cloud.photo.src);
-                    return (
-                      <li>
-                        <a href={`/${lang}/${segment}/${cloud.slug}/`}>
-                          {photoUrl && (
-                            <img src={photoUrl} alt={cloud.photo.alt} width="96" height="96" loading="lazy" />
+          )}
+          {groups.map((group) => (
+            <section class="genus">
+              <h3>{latinName(group.genus)}</h3>
+              <ul class="clouds">
+                {group.clouds.map((cloud) => {
+                  const photoUrl = resolvePhoto(cloud.id, cloud.photo.src);
+                  return (
+                    <li>
+                      <a href={`/${lang}/${segment}/${cloud.slug}/`}>
+                        {photoUrl && (
+                          <img src={photoUrl} alt={cloud.photo.alt} width="96" height="96" loading="lazy" />
+                        )}
+                        <span class="names">
+                          <span class="common">{cloud.title}</span>
+                          <em class="latin">{latinName(cloud.genus, cloud.species)}</em>
+                          {cloud.alsoAppearsIn && (
+                            <span class="note">{alsoAppearsInNote(lang, cloud.alsoAppearsIn)}</span>
                           )}
-                          <span class="names">
-                            <span class="common">{cloud.title}</span>
-                            <em class="latin">{latinName(cloud.genus, cloud.species)}</em>
-                          </span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+          {alsoAppearsIn.length > 0 && (
+            <section class="visitors" aria-labelledby={`v-${strings.anchor}`}>
+              <h3 id={`v-${strings.anchor}`} class="visitors-heading">{ALSO_APPEARS_HEADING[lang]}</h3>
+              {alsoAppearsIn.map((group) => (
+                <section class="genus">
+                  <h4>{latinName(group.genus)}</h4>
+                  <ul class="clouds">
+                    {group.clouds.map((cloud) => {
+                      const photoUrl = resolvePhoto(cloud.id, cloud.photo.src);
+                      return (
+                        <li>
+                          <a href={`/${lang}/${segment}/${cloud.slug}/`}>
+                            {photoUrl && (
+                              <img src={photoUrl} alt={cloud.photo.alt} width="96" height="96" loading="lazy" />
+                            )}
+                            <span class="names">
+                              <span class="common">{cloud.title}</span>
+                              <em class="latin">{latinName(cloud.genus, cloud.species)}</em>
+                              <span class="visiting">{visitingFromLabel(lang, cloud.layer)}</span>
+                            </span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </section>
           )}
         </section>
       );
@@ -137,6 +175,34 @@ function resolvePhoto(id: string, src: string): string | undefined {
     }
     .latin {
       color: var(--muted);
+    }
+    .note {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .visitors {
+      margin-top: 20px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .visitors-heading {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .visitors .genus h4 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+    .visiting {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .visiting::before {
+      content: "\2197\00a0"; /* seta para nordeste: pista visual JUNTO ao texto */
     }
   </style>
 </CatalogLayout>
