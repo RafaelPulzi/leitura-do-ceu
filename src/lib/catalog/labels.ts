@@ -1,0 +1,81 @@
+// Presentation strings for the catalog browse (localised). Pure data, no Astro
+// imports, so the landing page (link targets) and the catalog page (section
+// anchor ids) share one source of truth and can never drift apart.
+
+import type { AltitudeLayer, CloudGenus, Locale } from './fixtures';
+
+/** Localised content-type segment for the clouds catalog (ADR-0005). */
+export const CLOUDS_SEGMENT: Record<Locale, string> = {
+  pt: 'nuvens',
+  en: 'clouds',
+};
+
+export interface LayerStrings {
+  /** Fragment anchor id on the catalog page. Altitude is NEVER a path segment. */
+  anchor: string;
+  /** Short layer name for headings and links. */
+  label: string;
+  /** Plain-language description: roughly how high, how it feels from the ground. */
+  description: string;
+}
+
+export const LAYER_STRINGS: Record<Locale, Record<AltitudeLayer, LayerStrings>> = {
+  pt: {
+    high: {
+      anchor: 'camada-alta',
+      label: 'Camada alta',
+      description:
+        'Lá no alto, acima de uns 5 km. Nuvens finas e esbranquiçadas, feitas de cristais de gelo — fios, véus e pequenas ondas que mal tapam o sol.',
+    },
+    mid: {
+      anchor: 'camada-media',
+      label: 'Camada média',
+      description:
+        'Mais ou menos entre 2 e 7 km de altura. Mantos e bancos acinzentados que deixam o sol como um disco pálido e muitas vezes anunciam mudança de tempo.',
+    },
+    low: {
+      anchor: 'camada-baixa',
+      label: 'Camada baixa',
+      description:
+        'Pertinho do chão, abaixo de uns 2 km. É o céu encoberto do dia cinzento: camadas e blocos cinzas, garoa fina, às vezes neblina quando encostam no solo.',
+    },
+    vertical: {
+      anchor: 'camada-vertical',
+      label: 'Desenvolvimento vertical',
+      description:
+        'Nuvens que crescem para cima e atravessam várias camadas — dos fofos cúmulos de bom tempo às torres de tempestade. A base é baixa, mas o topo pode ir muito alto.',
+    },
+  },
+  en: {
+    high: {
+      anchor: 'layer-high',
+      label: 'High layer',
+      description:
+        'Way up high, above about 5 km. Thin, whitish clouds made of ice crystals — wisps, veils and little ripples that barely dim the sun.',
+    },
+    mid: {
+      anchor: 'layer-mid',
+      label: 'Mid layer',
+      description:
+        'Roughly 2 to 7 km up. Greyish sheets and banks that turn the sun into a pale disk and often hint that the weather is about to change.',
+    },
+    low: {
+      anchor: 'layer-low',
+      label: 'Low layer',
+      description:
+        'Close to the ground, below about 2 km. This is the overcast grey day: flat layers and lumpy blocks, fine drizzle, and fog when they touch the ground.',
+    },
+    vertical: {
+      anchor: 'layer-vertical',
+      label: 'Vertical development',
+      description:
+        'Clouds that build upward across several layers — from puffy fair-weather cumulus to towering storm clouds. Their base is low but the top can reach very high.',
+    },
+  },
+};
+
+/** Capitalised Latin name: genus + optional species (e.g. "Cumulus humilis"). */
+export function latinName(genus: CloudGenus, species?: string): string {
+  const capitalised = genus.charAt(0).toUpperCase() + genus.slice(1);
+  return species ? `${capitalised} ${species}` : capitalised;
+}

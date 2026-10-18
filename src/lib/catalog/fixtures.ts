@@ -20,6 +20,25 @@ export type CloudGenus =
 
 export type AltitudeLayer = 'high' | 'mid' | 'low' | 'vertical';
 
+/** The two site locales (matches the `pt/` | `en/` content-entry id prefix). */
+export type Locale = 'pt' | 'en';
+
+/**
+ * A content photo. Mirrors the `photo` object in the `clouds` schema; the
+ * catalog browse only needs `src` + `alt` (the rest is attribution metadata),
+ * but the shape stays assignable from a real collection entry's `photos[n]`.
+ */
+export interface Photo {
+  src: string;
+  alt: string;
+  caption?: string;
+  author?: string;
+  licenseSpdx?: string;
+  sourceUrl?: string;
+  location?: string;
+  dateTaken?: string;
+}
+
 /**
  * The subset of `clouds` frontmatter the catalog browse consumes. Matches the
  * `clouds` collection schema in `src/content.config.ts` (do not change that
@@ -33,6 +52,7 @@ export interface CloudData {
   layer: AltitudeLayer;
   species?: string;
   summary: string;
+  photos: Photo[];
 }
 
 /** A cloud-entry-shaped object: `astro:content`'s `{ id, data }` surface. */
@@ -53,6 +73,12 @@ const DEFAULT_DATA: CloudData = {
   genus: 'stratus',
   layer: 'low',
   summary: 'A low, uniform layer of cloud.',
+  photos: [
+    {
+      src: './stratus.jpg',
+      alt: 'A low, uniform grey stratus layer covering the sky.',
+    },
+  ],
 };
 
 /**

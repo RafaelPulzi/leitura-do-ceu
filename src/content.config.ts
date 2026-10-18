@@ -28,8 +28,16 @@ const genus = z.enum([
 
 const layer = z.enum(['high', 'mid', 'low', 'vertical']);
 
+// Derive a locale-prefixed, path-based entry id (e.g. `en/stratus`, `pt/stratus`)
+// instead of the glob loader's default, which uses the frontmatter `slug` and so
+// collides across locales (both `stratus`). Per ADR-0005 the `slug` is the URL
+// slug within a locale (legitimately the same in PT and EN); the id must stay the
+// unique path. `entry` is the file path relative to `base`, e.g. `en/stratus.md`.
+const localePathId = ({ entry }: { entry: string }) =>
+  entry.replace(/^\.\//, '').replace(/\.[^./]+$/, '');
+
 const clouds = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/clouds' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/clouds', generateId: localePathId }),
   schema: z.object({
     title: z.string(),
     slug: z.string(),
