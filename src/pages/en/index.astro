@@ -1,23 +1,16 @@
 ---
+import CatalogLayout from '../../layouts/CatalogLayout.astro';
+import LayerLanding from '../../components/LayerLanding.astro';
+
+const lang = 'en' as const;
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Sky-reading</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="Learn to identify clouds and read the sky. Free, for everyone." />
-  </head>
-  <body>
-    <header>
-      <nav aria-label="Language">
-        <a href="/pt/">PT</a> · <a href="/en/" aria-current="page">EN</a>
-      </nav>
-    </header>
-    <main>
-      <h1>Sky-reading</h1>
-      <p><em>The sky is free for all.</em></p>
-      <p>Coming soon: a bilingual catalog of clouds and atmospheric optical phenomena with interactive activities for identifying them and predicting the weather from them.</p>
-    </main>
-  </body>
-</html>
+
+<CatalogLayout
+  lang={lang}
+  title="Sky-reading"
+  description="Learn to identify clouds and read the sky. Free, for everyone."
+  ptHref="/pt/"
+  enHref="/en/"
+>
+  <LayerLanding locale={lang} />
+</CatalogLayout>

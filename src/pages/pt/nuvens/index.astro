@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import CatalogLayout from '../../../layouts/CatalogLayout.astro';
+import CatalogBrowse from '../../../components/CatalogBrowse.astro';
+import { buildCatalogModel } from '../../../lib/catalog/catalog';
+
+const lang = 'pt' as const;
+
+// Thin consumer: load the collection, hand it to the pure model, render the
+// shared browse component. All browse logic lives in `CatalogBrowse`.
+const clouds = await getCollection('clouds');
+const model = buildCatalogModel(clouds, lang);
+---
+
+<CatalogLayout
+  lang={lang}
+  title="Nuvens por camada de altitude — Leitura do céu"
+  description="Explore as nuvens organizadas pelas quatro camadas de altitude, do chão ao alto."
+  ptHref="/pt/nuvens/"
+  enHref="/en/clouds/"
+>
+  <CatalogBrowse locale={lang} model={model} />
+</CatalogLayout>
