@@ -103,3 +103,48 @@ export function alsoAppearsInNote(locale: Locale, layers: AltitudeLayer[]): stri
   const names = layers.map((layer) => LAYER_STRINGS[locale][layer].label).join(', ');
   return locale === 'pt' ? `Também alcança: ${names}` : `Also reaches: ${names}`;
 }
+
+// --- Cross-cutting filter + search controls (ticket #5) --------------------
+// Localised copy for the weather-reading filter and the free-text search. Kept
+// here (not inline in the pages) so both locales' pages share one source and the
+// client enhancement can read the same strings (ADR-0007: controls are labelled).
+
+export interface FilterStrings {
+  /** Accessible name for the whole filter/search region. */
+  toolbarLabel: string;
+  /** `<label>` for the free-text search input. */
+  searchLabel: string;
+  /** Placeholder hint inside the search input (never the only label). */
+  searchPlaceholder: string;
+  /** `<label>` for the weather-reading select. */
+  weatherLabel: string;
+  /** The "no weather filter" default option. */
+  weatherAll: string;
+}
+
+export const FILTER_STRINGS: Record<Locale, FilterStrings> = {
+  pt: {
+    toolbarLabel: 'Filtrar e buscar nuvens',
+    searchLabel: 'Buscar por nome',
+    searchPlaceholder: 'Nome comum ou latim…',
+    weatherLabel: 'Leitura do tempo',
+    weatherAll: 'Qualquer leitura do tempo',
+  },
+  en: {
+    toolbarLabel: 'Filter and search clouds',
+    searchLabel: 'Search by name',
+    searchPlaceholder: 'Common or Latin name…',
+    weatherLabel: 'Weather reading',
+    weatherAll: 'Any weather reading',
+  },
+};
+
+/** Live-region message reporting how many clouds the current filter surfaces. */
+export function resultsCount(locale: Locale, count: number): string {
+  if (locale === 'pt') {
+    if (count === 0) return 'Nenhuma nuvem encontrada';
+    return count === 1 ? '1 nuvem encontrada' : `${count} nuvens encontradas`;
+  }
+  if (count === 0) return 'No clouds found';
+  return count === 1 ? '1 cloud found' : `${count} clouds found`;
+}

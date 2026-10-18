@@ -52,6 +52,8 @@ export interface CloudData {
   layer: AltitudeLayer;
   species?: string;
   summary: string;
+  /** Free-text weather-reading note; the v1 weather-use vocabulary (ticket #5). */
+  weatherReading?: string;
   photos: Photo[];
 }
 
