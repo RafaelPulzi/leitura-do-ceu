@@ -74,6 +74,12 @@ export interface CatalogCloud {
   /** Canonical primary layer (its frontmatter `layer`) — where it is grouped. */
   layer: AltitudeLayer;
   /**
+   * Free-text weather-reading note, carried through so `filterCatalog` can match
+   * on it and `weatherUseOptions` can derive the v1 weather-use vocabulary from
+   * content (ticket #5). Absent when the cloud declares no `weatherReading`.
+   */
+  weatherReading?: string;
+  /**
    * The lower layers this cloud also reaches into (derived from genus), never
    * including its primary `layer`. Present only on spanning clouds; absent when
    * the cloud stays in its own layer. In a visitor listing it names the cloud's
@@ -135,6 +141,7 @@ export function buildCatalogModel(clouds: CloudEntry[], locale: Locale): Catalog
       species: entry.data.species,
       photo: entry.data.photos[0],
       layer: entry.data.layer,
+      ...(entry.data.weatherReading ? { weatherReading: entry.data.weatherReading } : {}),
       ...(spans.length > 0 ? { alsoAppearsIn: spans } : {}),
     };
   }
@@ -165,4 +172,106 @@ export function buildCatalogModel(clouds: CloudEntry[], locale: Locale): Catalog
 
     return { layer, groups, alsoAppearsIn: visitors };
   });
+}
+
+// --- Cross-cutting filters: weather-use + free-text search (ticket #5) -------
+//
+// `filterCatalog` is the second pure responsibility of this module. It takes a
+// BUILT `CatalogModel` and returns a new model of the same shape, narrowed to
+// the clouds that match. It is kept pure and composable so the same function
+// runs at build time (tests) and in the browser over the serialised model
+// (ADR-0006 static output — no search service, no build-time index).
+
+/**
+ * Fold text to a case- and diacritic-insensitive comparison key: decompose to
+ * NFD, drop combining marks, lowercase. So "Estrato" and "estrato" fold alike,
+ * and "stratus" matches the "stratus" genus regardless of accents.
+ */
+function fold(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+}
+
+/** The searchable text of a cloud: common name, Latin genus, species, binomial. */
+function searchableText(cloud: CatalogCloud): string {
+  const binomial = cloud.species ? `${cloud.genus} ${cloud.species}` : cloud.genus;
+  return [cloud.title, cloud.genus, cloud.species ?? '', binomial].join('\n');
+}
+
+export interface FilterCriteria {
+  /**
+   * A weather-reading value to match (one of `weatherUseOptions(model)`). A
+   * cloud is kept when its own `weatherReading` equals this. Omit to not filter
+   * on weather-use.
+   */
+  weatherUse?: string;
+  /**
+   * Free-text query, matched case- and diacritic-insensitively against the
+   * common name, Latin genus, species and the "genus species" binomial. Empty
+   * or whitespace-only means no text filtering.
+   */
+  query?: string;
+}
+
+/**
+ * Narrow a built catalog model to the clouds matching every supplied criterion
+ * (weather-use and query compose as an intersection). Operates across all four
+ * layers at once, pruning non-matching clouds from BOTH the primary `groups`
+ * and the `alsoAppearsIn` visitor sets, and dropping genus groups left empty.
+ *
+ * The four layers are ALWAYS kept present (possibly with empty `groups` and
+ * `alsoAppearsIn`) so a wholly-empty-but-valid result stays distinguishable
+ * from an absent layer — the seam ticket #6's empty state attaches to. Ordering
+ * is preserved from the input model, so output stays deterministic.
+ */
+export function filterCatalog(model: CatalogModel, criteria: FilterCriteria = {}): CatalogModel {
+  const needle = criteria.query?.trim() ? fold(criteria.query) : undefined;
+  const weatherUse = criteria.weatherUse;
+
+  function matches(cloud: CatalogCloud): boolean {
+    if (weatherUse !== undefined && cloud.weatherReading !== weatherUse) return false;
+    if (needle !== undefined && !fold(searchableText(cloud)).includes(needle)) return false;
+    return true;
+  }
+
+  function pruneGroups(groups: CatalogGenusGroup[]): CatalogGenusGroup[] {
+    return groups.flatMap((group) => {
+      const clouds = group.clouds.filter(matches);
+      return clouds.length > 0 ? [{ genus: group.genus, clouds }] : [];
+    });
+  }
+
+  return model.map((layer) => ({
+    layer: layer.layer,
+    groups: pruneGroups(layer.groups),
+    alsoAppearsIn: pruneGroups(layer.alsoAppearsIn),
+  }));
+}
+
+/**
+ * The v1 weather-use vocabulary, DERIVED from catalog content rather than a
+ * hand-maintained enum or schema change (spec: "Weather-use filter vocabulary").
+ * Returns the distinct, non-empty `weatherReading` values present anywhere in
+ * the model, in first-seen order over a deterministic walk (layers in order,
+ * then primary groups; visitors add nothing new since they reference the same
+ * clouds). Feed these straight into the filter control; a selected value is a
+ * valid `weatherUse` for `filterCatalog`.
+ */
+export function weatherUseOptions(model: CatalogModel): string[] {
+  const seen = new Set<string>();
+  const options: string[] = [];
+  for (const layer of model) {
+    for (const group of layer.groups) {
+      for (const cloud of group.clouds) {
+        const reading = cloud.weatherReading;
+        if (reading && !seen.has(reading)) {
+          seen.add(reading);
+          options.push(reading);
+        }
+      }
+    }
+  }
+  return options;
 }
