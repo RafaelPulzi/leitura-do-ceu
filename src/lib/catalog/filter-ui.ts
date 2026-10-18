@@ -11,6 +11,8 @@
 //   #catalog-search     — <input type="search">
 //   #catalog-weather    — <select> of weather-reading values ("" = any)
 //   #catalog-results    — aria-live region for the result count (seam for #6)
+//   #catalog-empty      — the no-match empty-state panel (hidden with no JS)
+//   #catalog-reset      — the "clear search + filter" control inside that panel
 //   [data-layer]        — a layer <section>
 //   [data-genus-key]    — a genus <section> ("<layer>:<kind>:<genus>")
 //   [data-visitors]     — the "also appears in" wrapper <section> for a layer
@@ -48,6 +50,8 @@ export function initCatalogFilter(locale: Locale): void {
   const search = document.getElementById('catalog-search') as HTMLInputElement | null;
   const weather = document.getElementById('catalog-weather') as HTMLSelectElement | null;
   const results = document.getElementById('catalog-results');
+  const emptyState = document.getElementById('catalog-empty');
+  const reset = document.getElementById('catalog-reset');
   if (!modelEl?.textContent) return;
 
   let model: CatalogModel;
@@ -77,6 +81,7 @@ export function initCatalogFilter(locale: Locale): void {
     const filtering = query.trim() !== '' || weatherUse !== undefined;
 
     const filtered = filterCatalog(model, { query, weatherUse });
+    const count = distinctCount(filtered);
 
     if (!filtering) {
       showAll();
@@ -89,10 +94,25 @@ export function initCatalogFilter(locale: Locale): void {
       for (const section of layerSections) section.hidden = !hasVisibleItem(section);
     }
 
-    if (results) results.textContent = resultsCount(locale, distinctCount(filtered));
+    // No-match empty state: shown ONLY when an active filter/search matched zero
+    // clouds (distinct from the sparse-catalog layer notes, which live inside the
+    // layer sections and are hidden along with them while filtering). The count
+    // itself is announced through the #catalog-results aria-live region below.
+    if (emptyState) emptyState.hidden = !(filtering && count === 0);
+
+    if (results) results.textContent = resultsCount(locale, count);
+  }
+
+  /** Clear the search text and the weather-use filter, restoring the full catalog. */
+  function resetFilters(): void {
+    if (search) search.value = '';
+    if (weather) weather.value = '';
+    apply();
+    search?.focus(); // return focus somewhere sensible for keyboard users
   }
 
   search?.addEventListener('input', apply);
   weather?.addEventListener('change', apply);
+  reset?.addEventListener('click', resetFilters);
   apply(); // Seed the result count with the full catalog.
 }

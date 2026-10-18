@@ -2,12 +2,14 @@
 import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import CatalogLayout from '../../../layouts/CatalogLayout.astro';
-import { buildCatalogModel, weatherUseOptions } from '../../../lib/catalog/catalog';
+import { buildCatalogModel, isLayerEmpty, weatherUseOptions } from '../../../lib/catalog/catalog';
 import {
   ALSO_APPEARS_HEADING,
   CLOUDS_SEGMENT,
+  EMPTY_LAYER_NOTE,
   FILTER_STRINGS,
   LAYER_STRINGS,
+  NO_MATCH_STRINGS,
   alsoAppearsInNote,
   latinName,
   visitingFromLabel,
@@ -24,6 +26,7 @@ const model = buildCatalogModel(clouds, lang);
 // content, not a hardcoded enum. The built model is serialised into the page so
 // the client enhancement runs the SAME pure `filterCatalog` over it.
 const filter = FILTER_STRINGS[lang];
+const noMatch = NO_MATCH_STRINGS[lang];
 const weatherOptions = weatherUseOptions(model);
 const modelJson = JSON.stringify(model);
 
@@ -80,17 +83,27 @@ function resolvePhoto(id: string, src: string): string | undefined {
     }
   </form>
   <p id="catalog-results" class="catalog-results" role="status" aria-live="polite"></p>
+  {/* Estado vazio de "nada encontrado" (ticket #6). Oculto sem JS — o catálogo
+      completo abaixo sempre renderiza, então quem está sem JS nunca chega a um
+      resultado vazio. A melhoria no cliente só o mostra quando um filtro/busca
+      ativo não encontra nada; a contagem é anunciada pelo #catalog-results acima. */}
+  <div id="catalog-empty" class="catalog-empty" hidden>
+    <p class="catalog-empty-message">{noMatch.message}</p>
+    <p class="catalog-empty-hint">{noMatch.hint}</p>
+    <button type="button" id="catalog-reset" class="catalog-reset">{noMatch.reset}</button>
+  </div>
   <script type="application/json" id="catalog-model" set:html={modelJson} is:inline />
 
   {
-    model.map(({ layer, groups, alsoAppearsIn }) => {
+    model.map((layerModel) => {
+      const { layer, groups, alsoAppearsIn } = layerModel;
       const strings = LAYER_STRINGS[lang][layer];
       return (
         <section id={strings.anchor} data-layer={layer} aria-labelledby={`h-${strings.anchor}`}>
           <h2 id={`h-${strings.anchor}`}>{strings.label}</h2>
           <p class="layer-desc">{strings.description}</p>
-          {groups.length === 0 && alsoAppearsIn.length === 0 && (
-            <p class="empty">Ainda não há nuvens nesta camada.</p>
+          {isLayerEmpty(layerModel) && (
+            <p class="empty">{EMPTY_LAYER_NOTE[lang]}</p>
           )}
           {groups.map((group) => (
             <section class="genus" data-genus-key={`${layer}:primary:${group.genus}`}>
@@ -191,6 +204,41 @@ function resolvePhoto(id: string, src: string): string | undefined {
       font-size: 0.9rem;
       margin: 0 0 8px;
       min-height: 1.4em;
+    }
+    .catalog-empty {
+      margin: 8px 0 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    .catalog-empty[hidden] {
+      display: none;
+    }
+    .catalog-empty-message {
+      margin: 0 0 4px;
+      font-weight: 700;
+    }
+    .catalog-empty-hint {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+    .catalog-reset {
+      font: inherit;
+      min-height: 44px;
+      padding: 8px 16px;
+      color: var(--bg);
+      background: var(--link);
+      border: 1px solid var(--link);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .catalog-reset:hover {
+      filter: brightness(1.08);
+    }
+    .catalog-reset:focus-visible {
+      outline: 3px solid var(--link);
+      outline-offset: 2px;
     }
     section[id] {
       margin-top: 32px;
