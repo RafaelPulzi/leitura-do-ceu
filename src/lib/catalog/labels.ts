@@ -139,6 +139,44 @@ export const FILTER_STRINGS: Record<Locale, FilterStrings> = {
   },
 };
 
+// --- Graceful / empty states (ticket #6) -----------------------------------
+// Two DISTINCT empty states, kept apart so neither reads as broken:
+//  1. Sparse-catalog note — a layer that is present but holds no content YET
+//     (the catalog is still being filled). Rendered inline in each empty layer
+//     so the ground-up anchors stay valid and the sparseness reads as deliberate.
+//  2. No-match empty state — an ACTIVE filter/search that matched zero clouds.
+//     A single panel with a reset control (the "way back"); announced via the
+//     existing #catalog-results aria-live region (ADR-0007).
+
+/** Gentle inline note shown in a present-but-empty altitude layer (state 1). */
+export const EMPTY_LAYER_NOTE: Record<Locale, string> = {
+  pt: 'Ainda não há nuvens catalogadas nesta camada.',
+  en: 'No clouds catalogued in this layer yet.',
+};
+
+export interface NoMatchStrings {
+  /** Headline of the no-match panel: explains it was a valid, empty result. */
+  message: string;
+  /** Extra guidance under the headline. */
+  hint: string;
+  /** Label of the reset control that clears search + filter and restores all. */
+  reset: string;
+}
+
+/** Copy for the no-match empty state and its reset control (state 2). */
+export const NO_MATCH_STRINGS: Record<Locale, NoMatchStrings> = {
+  pt: {
+    message: 'Nenhuma nuvem corresponde à sua busca ou filtro.',
+    hint: 'A busca é válida — só não há nuvens que combinem com estes critérios.',
+    reset: 'Limpar busca e filtros',
+  },
+  en: {
+    message: 'No clouds match your search or filter.',
+    hint: "That's a valid search — there just aren't any clouds matching these criteria.",
+    reset: 'Clear search and filters',
+  },
+};
+
 /** Live-region message reporting how many clouds the current filter surfaces. */
 export function resultsCount(locale: Locale, count: number): string {
   if (locale === 'pt') {

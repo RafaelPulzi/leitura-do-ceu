@@ -115,6 +115,28 @@ export interface CatalogLayer {
 /** The altitude-first navigation model: always the four layers, in order. */
 export type CatalogModel = CatalogLayer[];
 
+/**
+ * Whether a (present) layer holds nothing to show: no primary genus groups AND
+ * no visiting "also appears in" groups. The model always KEEPS the four layers
+ * (ticket #3), so this is how a page tells "layer exists but has zero clouds"
+ * apart from an absent layer — it answers the question for a layer that is, by
+ * construction, still present. Pure; derives nothing `filterCatalog` doesn't.
+ */
+export function isLayerEmpty(layer: CatalogLayer): boolean {
+  return layer.groups.length === 0 && layer.alsoAppearsIn.length === 0;
+}
+
+/**
+ * Whether the whole catalog is empty: every one of the (always-present) layers
+ * is empty. True for a catalog with no content yet AND for a valid-but-empty
+ * filter/search result — the model stays the four layers either way, so an
+ * empty result is a deliberate state, never a dropped or broken model. The
+ * no-match empty state keys off this.
+ */
+export function isCatalogEmpty(model: CatalogModel): boolean {
+  return model.every(isLayerEmpty);
+}
+
 /** Stable cloud order within a genus group: by title, tiebreak on slug. */
 function byTitleThenSlug(a: CatalogCloud, b: CatalogCloud): number {
   return a.title.localeCompare(b.title) || a.slug.localeCompare(b.slug);
