@@ -10,6 +10,52 @@ export const CLOUDS_SEGMENT: Record<Locale, string> = {
   en: 'clouds',
 };
 
+export interface IntroStrings {
+  /** Page `<h1>`. */
+  heading: string;
+  /** Lede paragraph under the heading. */
+  lede: string;
+}
+
+/** Heading + lede for the catalog browse page (shared by both locales' pages). */
+export const CATALOG_INTRO: Record<Locale, IntroStrings> = {
+  pt: {
+    heading: 'Nuvens por camada',
+    lede: 'As nuvens organizadas pela altura em que aparecem, da mais alta à de maior desenvolvimento vertical. Dentro de cada camada, por família (gênero).',
+  },
+  en: {
+    heading: 'Clouds by layer',
+    lede: 'Clouds organised by the height at which they appear, from the highest to the most vertically developed. Within each layer, by family (genus).',
+  },
+};
+
+export interface LandingStrings {
+  /** Page `<h1>`. */
+  heading: string;
+  /** Italic tagline under the heading. */
+  tagline: string;
+  /** Lede paragraph pointing the reader at the altitude layers. */
+  lede: string;
+  /** Accessible name for the altitude-layer navigation. */
+  navLabel: string;
+}
+
+/** Copy for the per-locale landing page (shared by the `LayerLanding` component). */
+export const LANDING_STRINGS: Record<Locale, LandingStrings> = {
+  pt: {
+    heading: 'Leitura do céu',
+    tagline: 'O céu é livre para todos.',
+    lede: 'Olhe para cima e comece pela altura. O céu se divide em quatro camadas, do chão ao alto — escolha a camada onde está a sua nuvem e veja quem vive lá.',
+    navLabel: 'Camadas de altitude',
+  },
+  en: {
+    heading: 'Sky-reading',
+    tagline: 'The sky is free for all.',
+    lede: 'Look up and start from how high it is. The sky splits into four layers, from the ground up — pick the layer your cloud is in and see what lives there.',
+    navLabel: 'Altitude layers',
+  },
+};
+
 export interface LayerStrings {
   /** Fragment anchor id on the catalog page. Altitude is NEVER a path segment. */
   anchor: string;

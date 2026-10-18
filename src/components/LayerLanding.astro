@@ -1,0 +1,70 @@
+---
+// The per-locale landing body: heading, tagline, lede, and the altitude-layer
+// navigation (the four layers link into the catalog's section anchors). Shared
+// by both landing pages so the copy comes from `labels` and the markup/styles
+// live once (same principle as `CatalogBrowse`).
+import { LAYER_ORDER } from '../lib/catalog/catalog';
+import { CLOUDS_SEGMENT, LANDING_STRINGS, LAYER_STRINGS } from '../lib/catalog/labels';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const segment = CLOUDS_SEGMENT[locale];
+const copy = LANDING_STRINGS[locale];
+const layers = LAYER_ORDER.map((layer) => ({ layer, ...LAYER_STRINGS[locale][layer] }));
+---
+
+<h1>{copy.heading}</h1>
+<p class="tagline">{copy.tagline}</p>
+<p>{copy.lede}</p>
+
+<nav aria-label={copy.navLabel}>
+  <ul class="layers">
+    {
+      layers.map(({ anchor, label, description }) => (
+        <li>
+          <a href={`/${locale}/${segment}/#${anchor}`}>
+            <span class="layer-name">{label}</span>
+            <span class="layer-desc">{description}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul.layers {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+    display: grid;
+    gap: 12px;
+  }
+  ul.layers a {
+    display: block;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    text-decoration: none;
+    color: inherit;
+  }
+  ul.layers a:hover {
+    border-color: var(--link);
+  }
+  .layer-name {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--link);
+    margin-bottom: 4px;
+  }
+  .layer-desc {
+    display: block;
+    color: var(--muted);
+  }
+</style>
