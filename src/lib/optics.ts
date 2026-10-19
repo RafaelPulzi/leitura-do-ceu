@@ -12,6 +12,7 @@ export type OpticCause =
   | 'reflection'
   | 'diffraction'
   | 'dispersion'
+  | 'scattering'
   | 'interference';
 
 export type OpticAgent =
@@ -60,6 +61,7 @@ export const CAUSE_ORDER: readonly OpticCause[] = [
   'refraction',
   'dispersion',
   'diffraction',
+  'scattering',
   'reflection',
   'interference',
 ];
@@ -75,6 +77,7 @@ export const CAUSE_LABELS: Record<Locale, Record<OpticCause, CauseStrings>> = {
     refraction: { label: 'Refração', blurb: 'A luz muda de direção ao atravessar cristais de gelo.' },
     dispersion: { label: 'Dispersão', blurb: 'A luz branca se separa nas cores do espectro.' },
     diffraction: { label: 'Difração', blurb: 'As ondas de luz contornam gotículas minúsculas e interferem entre si.' },
+    scattering: { label: 'Espalhamento', blurb: 'A luz é espalhada por moléculas e partículas do ar, revelando feixes de luz e sombra.' },
     reflection: { label: 'Reflexão', blurb: 'A luz volta ao ser refletida por cristais ou gotas.' },
     interference: { label: 'Interferência', blurb: 'Ondas de luz se somam e se cancelam, realçando cores.' },
   },
@@ -82,6 +85,7 @@ export const CAUSE_LABELS: Record<Locale, Record<OpticCause, CauseStrings>> = {
     refraction: { label: 'Refraction', blurb: 'Light bends as it passes through ice crystals.' },
     dispersion: { label: 'Dispersion', blurb: 'White light separates into the colours of the spectrum.' },
     diffraction: { label: 'Diffraction', blurb: 'Light waves bend around tiny droplets and interfere.' },
+    scattering: { label: 'Scattering', blurb: 'Light is scattered by air molecules and particles, revealing beams of light and shadow.' },
     reflection: { label: 'Reflection', blurb: 'Light is turned back by crystals or drops.' },
     interference: { label: 'Interference', blurb: 'Light waves add and cancel, picking out colours.' },
   },

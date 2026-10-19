@@ -73,7 +73,7 @@ const skyOptics = defineCollection({
     title: z.string(),
     slug: z.string(),
     translatedSlug: z.string(),
-    cause: z.enum(['refraction', 'reflection', 'diffraction', 'dispersion', 'interference']),
+    cause: z.enum(['refraction', 'reflection', 'diffraction', 'dispersion', 'scattering', 'interference']),
     agent: z.enum([
       'hexagonal-ice-plates',
       'hexagonal-ice-columns',
