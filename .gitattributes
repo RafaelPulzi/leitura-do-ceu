@@ -1,0 +1,15 @@
+# Normalise line endings: text files stored LF in the repo, checked out native.
+# Silences the "LF will be replaced by CRLF" noise on Windows and keeps diffs
+# clean across platforms.
+* text=auto eol=lf
+
+# Binary assets: never touched by EOL normalisation.
+*.jpg   binary
+*.jpeg  binary
+*.png   binary
+*.webp  binary
+*.avif  binary
+*.gif   binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary

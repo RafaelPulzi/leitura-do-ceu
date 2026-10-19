@@ -1,0 +1,22 @@
+# The repo's guardrail: runs the same `verify` aggregate (astro check + vitest +
+# astro build) on every push and PR, so content-schema errors, YAML parse
+# errors, type errors and broken builds are caught without relying on a local
+# run. Mirror of `npm run verify`.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
