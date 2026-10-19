@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import OpticsBrowse from '../../../components/OpticsBrowse.astro';
+import { OPTICS_UI } from '../../../lib/optics';
+
+const lang = 'en' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${OPTICS_UI.en.heading} — Sky-reading`}
+  description={OPTICS_UI.en.lede}
+  ptHref="/pt/optica/"
+  enHref="/en/optics/"
+  activeNav="optics"
+>
+  <OpticsBrowse locale={lang} />
+</BaseLayout>
