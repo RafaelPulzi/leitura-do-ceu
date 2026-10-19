@@ -247,6 +247,47 @@ export const LANDING_ABOUT: Record<Locale, AboutStrings> = {
   },
 };
 
+export interface CloudDetailStrings {
+  back: string;
+  layerLabel: string;
+  altitudeLabel: string;
+  genusLabel: string;
+  latinLabel: string;
+  speciesLabel: string;
+  weatherLabel: string;
+  alsoInLabel: string;
+  relatedTitle: string;
+  /** Alt text for the lead photo: name + Latin binomial. */
+  photoAlt: (name: string, latin: string) => string;
+}
+
+export const CLOUD_DETAIL: Record<Locale, CloudDetailStrings> = {
+  pt: {
+    back: 'Voltar ao catálogo',
+    layerLabel: 'Camada',
+    altitudeLabel: 'Altitude',
+    genusLabel: 'Gênero',
+    latinLabel: 'Nome latino',
+    speciesLabel: 'Espécie',
+    weatherLabel: 'Leitura do tempo',
+    alsoInLabel: 'Aparece também em',
+    relatedTitle: 'Outras nuvens desta camada',
+    photoAlt: (name, latin) => `Fotografia de ${name} (${latin})`,
+  },
+  en: {
+    back: 'Back to the catalog',
+    layerLabel: 'Layer',
+    altitudeLabel: 'Altitude',
+    genusLabel: 'Genus',
+    latinLabel: 'Latin name',
+    speciesLabel: 'Species',
+    weatherLabel: 'Weather reading',
+    alsoInLabel: 'Also appears in',
+    relatedTitle: 'Other clouds in this layer',
+    photoAlt: (name, latin) => `Photograph of ${name} (${latin})`,
+  },
+};
+
 export interface FooterStrings {
   sections: string;
   layers: string;
