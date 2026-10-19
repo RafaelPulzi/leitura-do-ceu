@@ -33,7 +33,7 @@ import process from 'node:process';
 
 const API = 'https://commons.wikimedia.org/w/api.php';
 const UA = 'LeituraDoCeu/0.1 (educational cloud field guide; +https://leitura-do-ceu.pages.dev)';
-const COLLECTIONS = ['clouds', 'sky-optics'];
+const COLLECTIONS = ['clouds', 'sky-optics', 'varieties', 'supplementary-features', 'accessory-clouds'];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -181,7 +181,7 @@ const PLAIN_KEYS = new Set([
   'specialKind', 'species', 'licenseSpdx', 'sourceUrl',
 ]);
 const PLAIN_ARRAY_KEYS = new Set([
-  'hostCloud', 'varieties', 'supplementaryFeatures', 'accessoryClouds', 'relatedPhenomena',
+  'hostCloud', 'appliesTo', 'varieties', 'supplementaryFeatures', 'accessoryClouds', 'relatedPhenomena',
 ]);
 
 const q = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
