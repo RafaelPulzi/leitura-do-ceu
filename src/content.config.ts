@@ -107,7 +107,7 @@ const varieties = defineCollection({
 });
 
 const supplementaryFeatures = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/supplementary-features' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/supplementary-features', generateId: localePathId }),
   schema: modifier,
 });
 
