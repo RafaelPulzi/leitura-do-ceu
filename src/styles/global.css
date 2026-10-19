@@ -264,6 +264,14 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* The HTML `hidden` attribute must win over Tailwind display utilities
+     (`flex`, `inline-flex`, `grid`, …), whose specificity otherwise overrides
+     the UA `[hidden]` rule. Scripts toggle `el.hidden`, so this keeps that
+     authoritative on elements that also carry a display class. */
+  [hidden] {
+    display: none !important;
+  }
+
   body {
     @apply bg-background font-sans text-foreground;
     font-size: 1.0625rem;

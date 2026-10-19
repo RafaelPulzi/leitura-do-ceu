@@ -1,0 +1,214 @@
+---
+// The guided path body for one locale: a sky header, an intro, the walk (one
+// cloud per step, in weather-story order), a short mixed quiz, and a finish
+// panel. Wired to the real catalog content; src/scripts/guided.ts drives the
+// state machine and persists progress in localStorage.
+//
+// Server-rendered state matches the controller's initial state (intro visible,
+// other panels hidden) so there is no flash. A <noscript> fallback reveals the
+// walk steps as a static, readable list and hides the JS-only controls.
+import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
+import SkyCanvas from './SkyCanvas.astro';
+import { buildCatalogModel } from '../lib/catalog/catalog';
+import { latinName } from '../lib/catalog/labels';
+import { catalogHref } from '../lib/paths';
+import { GUIDED, GUIDED_UI } from '../lib/guided';
+import type { CloudGenus, Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = GUIDED_UI[locale];
+const content = GUIDED[locale];
+
+const clouds = await getCollection('clouds');
+const model = buildCatalogModel(clouds, locale);
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/clouds/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+function resolvePhoto(id: string, src: string): string | undefined {
+  const dir = id.split('/').slice(0, -1).join('/');
+  const file = src.replace(/^\.\//, '');
+  return images[`/src/content/clouds/${dir}/${file}`]?.default.src;
+}
+
+// A map from genus to its (first) catalogued cloud, with its photo resolved.
+const byGenus = new Map<CloudGenus, {
+  title: string;
+  latin: string;
+  photo?: string;
+  alt: string;
+  weatherReading?: string;
+}>();
+for (const layer of model) {
+  for (const group of layer.groups) {
+    for (const cloud of group.clouds) {
+      if (!byGenus.has(cloud.genus)) {
+        byGenus.set(cloud.genus, {
+          title: cloud.title,
+          latin: latinName(cloud.genus, cloud.species),
+          photo: resolvePhoto(cloud.id, cloud.photo.src),
+          alt: cloud.photo.alt,
+          weatherReading: cloud.weatherReading,
+        });
+      }
+    }
+  }
+}
+
+const steps = content.steps
+  .map((step) => ({ ...step, cloud: byGenus.get(step.genus) }))
+  .filter((s) => s.cloud);
+const totalSteps = steps.length;
+const quiz = content.quiz;
+---
+
+<section class="sky-hero pb-10 pt-10 md:pb-14 md:pt-14">
+  <SkyCanvas />
+  <div class="sky-hero__grain" aria-hidden="true"></div>
+  <div class="sky-hero__body shell-wide">
+    <p class="eyebrow text-sky-ink-muted">{t.navLabel}</p>
+    <h1 class="mt-3 text-title font-semibold text-balance text-sky-ink">{t.title}</h1>
+    <p class="mt-4 max-w-prose text-lede text-sky-ink">{t.lede}</p>
+  </div>
+</section>
+
+<div
+  class="shell-wide pb-24 pt-12"
+  data-guided
+  data-total-steps={totalSteps}
+  data-total-questions={quiz.length}
+  data-score-tpl={t.scoreTemplate}
+  data-correct-msg={t.correct}
+  data-incorrect-msg={t.incorrect}
+>
+  {/* ---- Intro (JS entry point) ---------------------------------------- */}
+  <div data-panel="intro" class="mx-auto max-w-prose rounded-3xl border border-border bg-card p-7 text-center shadow-elev2 sm:p-10">
+    <h2 data-focus class="text-section font-semibold text-card-foreground">{t.title}</h2>
+    <p class="mx-auto mt-3 max-w-prose text-muted-foreground">{t.lede}</p>
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <button type="button" data-action="start" class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-7 text-small font-semibold text-primary-foreground shadow-elev1 transition-colors hover:bg-primary/90">
+        {t.start}
+      </button>
+      <span data-resume-wrap hidden class="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" data-action="resume" class="inline-flex min-h-12 items-center justify-center rounded-full border border-input bg-card px-6 text-small font-semibold text-foreground transition-colors hover:bg-muted">
+          {t.resume}
+        </button>
+        <button type="button" data-action="restart" class="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-small font-semibold text-muted-foreground underline transition-colors hover:text-foreground">
+          {t.restart}
+        </button>
+      </span>
+    </div>
+  </div>
+
+  {/* ---- Walk (one step at a time; all rendered for no-JS) ------------- */}
+  <div data-panel="walk" hidden>
+    {
+      steps.map((step, index) => (
+        <div data-step data-index={index} class="mx-auto max-w-[56rem]">
+          <p class="eyebrow text-muted-foreground">{t.stepOf(index + 1, totalSteps)}</p>
+          <div class="mt-4 grid gap-6 overflow-hidden rounded-3xl border border-border bg-card shadow-elev2 md:grid-cols-2">
+            {step.cloud?.photo && (
+              <figure class="m-0 aspect-[4/3] overflow-hidden bg-muted md:aspect-auto">
+                <img src={step.cloud.photo} alt={step.cloud.alt} width={1200} height={900} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+              </figure>
+            )}
+            <div class="flex flex-col gap-3 p-6 sm:p-8">
+              <h2 data-focus={index === 0 ? true : undefined} class="font-display text-section font-semibold text-card-foreground">{step.cloud?.title}</h2>
+              <p class="latin text-small text-muted-foreground">{step.cloud?.latin}</p>
+              <p class="text-body text-card-foreground">{step.framing}</p>
+              {step.cloud?.weatherReading && (
+                <p class="mt-auto border-t border-border pt-3 text-small text-muted-foreground">{step.cloud.weatherReading}</p>
+              )}
+            </div>
+          </div>
+          <div class="mt-6 flex items-center justify-between">
+            <button type="button" data-action="prev" class="inline-flex min-h-11 items-center rounded-full px-4 text-small font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40" disabled={index === 0}>
+              {t.prev}
+            </button>
+            <button type="button" data-action="next" class="inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-small font-semibold text-primary-foreground shadow-elev1 transition-colors hover:bg-primary/90">
+              {index === totalSteps - 1 ? t.toQuiz : t.next}
+            </button>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  {/* ---- Quiz (one question at a time) -------------------------------- */}
+  <div data-panel="quiz" hidden>
+    <header class="mx-auto max-w-prose text-center">
+      <h2 data-focus class="text-section font-semibold">{t.quizTitle}</h2>
+      <p class="mt-2 text-muted-foreground">{t.quizLede}</p>
+    </header>
+    {
+      quiz.map((q, index) => {
+        const photo = q.kind === 'photo' && q.photoGenus ? byGenus.get(q.photoGenus)?.photo : undefined;
+        return (
+          <div data-question data-index={index} class="mx-auto mt-8 max-w-[44rem]" hidden={index !== 0}>
+            <p class="eyebrow text-center text-muted-foreground">{t.questionOf(index + 1, quiz.length)}</p>
+            {photo && (
+              <figure class="mx-auto mt-4 max-w-md overflow-hidden rounded-2xl border border-border bg-muted shadow-elev1">
+                <img src={photo} alt="" width={1200} height={900} class="aspect-[4/3] w-full object-cover" />
+              </figure>
+            )}
+            <h3 class="mt-5 text-center text-section font-semibold">{q.prompt}</h3>
+            <ul class="mx-auto mt-5 grid max-w-md gap-3">
+              {q.options.map((option, oi) => (
+                <li>
+                  <button
+                    type="button"
+                    data-option
+                    data-correct={oi === q.answer ? 'true' : 'false'}
+                    class="flex min-h-12 w-full items-center rounded-2xl border border-input bg-card px-5 text-left text-body font-semibold text-card-foreground transition-colors hover:bg-muted disabled:cursor-default data-[state=correct]:border-transparent data-[state=correct]:bg-primary data-[state=correct]:text-primary-foreground data-[state=wrong]:border-destructive data-[state=wrong]:text-destructive"
+                  >
+                    {option}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p data-feedback role="status" aria-live="polite" class="mt-4 min-h-6 text-center text-small font-semibold text-foreground"></p>
+            <div class="mt-2 flex justify-center">
+              <button type="button" data-action="qnext" hidden class="inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-small font-semibold text-primary-foreground shadow-elev1 transition-colors hover:bg-primary/90">
+                {index === quiz.length - 1 ? t.finishTitle : t.next}
+              </button>
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+
+  {/* ---- Finish ------------------------------------------------------- */}
+  <div data-panel="finish" hidden class="mx-auto max-w-prose rounded-3xl border border-border bg-card p-7 text-center shadow-elev2 sm:p-10">
+    <h2 data-focus class="text-section font-semibold text-card-foreground">{t.finishTitle}</h2>
+    <p data-score class="mt-3 text-lede font-semibold text-primary"></p>
+    <p class="mx-auto mt-3 max-w-prose text-muted-foreground">{t.finishBody}</p>
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <a href={catalogHref(locale)} class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-7 text-small font-semibold text-primary-foreground shadow-elev1 transition-colors hover:bg-primary/90">
+        {t.toCatalog}
+      </a>
+      <button type="button" data-action="restart" class="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-small font-semibold text-muted-foreground underline transition-colors hover:text-foreground">
+        {t.restart}
+      </button>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <style>
+    [data-panel="intro"], [data-panel="quiz"], [data-panel="finish"] { display: none !important; }
+    [data-panel="walk"][hidden] { display: block !important; }
+    [data-step] { display: block !important; margin-bottom: 2.5rem; }
+    [data-action] { display: none !important; }
+  </style>
+</noscript>
+
+<script>
+  import { initGuidedPath } from '../scripts/guided';
+  initGuidedPath();
+</script>
