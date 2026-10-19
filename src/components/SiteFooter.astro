@@ -1,0 +1,58 @@
+---
+// The footer repeats the four layers on purpose: the altitude model is the one
+// idea a visitor needs to carry from any page to any other.
+import { BRAND, COMMON, FOOTER } from '../lib/ui';
+import { LAYER_ORDER } from '../lib/catalog/catalog';
+import { LAYER_STRINGS } from '../lib/catalog/labels';
+import { homeHref, catalogHref, layerAnchorHref } from '../lib/paths';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const brand = BRAND[lang];
+const common = COMMON[lang];
+const footer = FOOTER[lang];
+---
+
+<footer class="mt-24 border-t border-border bg-card">
+  <div
+    class="shell-wide grid gap-10 py-14 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]"
+  >
+    <div class="max-w-prose">
+      <p class="font-display text-section font-semibold text-foreground">{brand.name}</p>
+      <p class="mt-2 text-small text-muted-foreground">{footer.note}</p>
+    </div>
+
+    <nav aria-label={footer.sections}>
+      <h2 class="eyebrow text-muted-foreground">{footer.sections}</h2>
+      <ul class="mt-4 flex flex-col gap-2 text-small">
+        <li>
+          <a href={homeHref(lang)} class="inline-flex min-h-11 items-center font-semibold text-foreground hover:text-primary">{common.home}</a>
+        </li>
+        <li>
+          <a href={catalogHref(lang)} class="inline-flex min-h-11 items-center font-semibold text-foreground hover:text-primary">{common.catalog}</a>
+        </li>
+      </ul>
+    </nav>
+
+    <nav aria-label={footer.layers}>
+      <h2 class="eyebrow text-muted-foreground">{footer.layers}</h2>
+      <ul class="mt-4 flex flex-col gap-2 text-small">
+        {
+          LAYER_ORDER.map((layer) => (
+            <li>
+              <a
+                href={layerAnchorHref(lang, layer)}
+                class="inline-flex min-h-11 items-center gap-2 font-semibold text-foreground hover:text-primary"
+              >
+                {LAYER_STRINGS[lang][layer].label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>

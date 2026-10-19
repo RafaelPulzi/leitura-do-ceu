@@ -1,0 +1,19 @@
+---
+// The four skies, stacked at all times. Only the active phase is opaque, so a
+// phase change is a single opacity cross-fade (see `.sky` in global.css, where
+// `--sky-crossfade` collapses to 0ms under reduced motion). Purely decorative —
+// the palette itself lives on `<html data-sky>`, so nothing is lost if these
+// layers are never painted. The default `day` is corrected by the sky
+// controller on load; the inline bootstrap in BaseLayout sets it pre-paint.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['sky-stack', className]} data-sky="day" aria-hidden="true">
+  <div class="sky sky--dawn"></div>
+  <div class="sky sky--day"></div>
+  <div class="sky sky--dusk"></div>
+  <div class="sky sky--night"></div>
+</div>

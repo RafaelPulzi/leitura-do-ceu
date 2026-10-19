@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import CatalogLayout from '../../../layouts/CatalogLayout.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CatalogBrowse from '../../../components/CatalogBrowse.astro';
 import { buildCatalogModel } from '../../../lib/catalog/catalog';
 
@@ -12,12 +12,13 @@ const clouds = await getCollection('clouds');
 const model = buildCatalogModel(clouds, lang);
 ---
 
-<CatalogLayout
+<BaseLayout
   lang={lang}
   title="Nuvens por camada de altitude — Leitura do céu"
   description="Explore as nuvens organizadas pelas quatro camadas de altitude, do chão ao alto."
   ptHref="/pt/nuvens/"
   enHref="/en/clouds/"
+  activeNav="catalog"
 >
   <CatalogBrowse locale={lang} model={model} />
-</CatalogLayout>
+</BaseLayout>

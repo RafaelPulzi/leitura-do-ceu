@@ -1,0 +1,88 @@
+---
+// The masthead takes the colour of the top of the sky, so the page appears to
+// begin inside the sky rather than under a bar. `sky-ink` / `sky-ink-muted` are
+// contrast-verified against `sky-top` in all four phases.
+//
+// Below `lg` the bar carries two rows — identity + language, then the sky
+// control — because three control groups don't fit across a 390px phone. From
+// `lg` it collapses to one row via `display: contents`.
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import SkyModeSwitch from './SkyModeSwitch.astro';
+import { BRAND, COMMON } from '../lib/ui';
+import { homeHref, catalogHref } from '../lib/paths';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  lang: Locale;
+  ptHref: string;
+  enHref: string;
+  activeNav?: 'home' | 'catalog';
+}
+const { lang, ptHref, enHref, activeNav } = Astro.props;
+const brand = BRAND[lang];
+const common = COMMON[lang];
+const home = homeHref(lang);
+const catalog = catalogHref(lang);
+
+const navLink = (active: boolean) =>
+  [
+    'inline-flex min-h-11 items-center rounded-full px-3 text-small font-semibold transition-colors',
+    active
+      ? 'bg-sky-ink/10 text-sky-ink'
+      : 'text-sky-ink-muted hover:bg-sky-ink/10 hover:text-sky-ink',
+  ];
+---
+
+<header class="on-sky sticky top-0 z-40 border-b border-sky-ink/20 bg-sky-top">
+  <div
+    class="shell-wide flex flex-col gap-2 py-2 lg:h-header lg:flex-row lg:items-center lg:gap-4 lg:py-0"
+  >
+    <div class="flex items-center gap-2 lg:contents">
+      <a
+        href={home}
+        class="mr-auto inline-flex min-h-11 items-center gap-2.5 pr-2 lg:order-1 lg:mr-0"
+      >
+        <span
+          aria-hidden="true"
+          class="flex h-9 w-9 flex-col justify-between overflow-hidden rounded-full border border-sky-ink/25 bg-sky-ink/5 p-1.5"
+        >
+          <span class="block h-[3px] w-full rounded-full bg-sky-ink/40"></span>
+          <span class="block h-[3px] w-full rounded-full bg-sky-ink/60"></span>
+          <span class="block h-[3px] w-full rounded-full bg-sky-ink/80"></span>
+          <span class="block h-[3px] w-full rounded-full bg-sky-ink"></span>
+        </span>
+        <span class="flex flex-col leading-tight">
+          <span class="font-display text-[1.0625rem] font-semibold text-sky-ink">{brand.name}</span>
+          <span class="hidden text-micro font-semibold uppercase text-sky-ink-muted sm:block">{brand.tagline}</span>
+        </span>
+      </a>
+
+      <nav aria-label={common.primaryNav} class="hidden sm:block lg:order-2">
+        <ul class="flex items-center gap-1">
+          <li>
+            <a
+              href={home}
+              aria-current={activeNav === 'home' ? 'page' : undefined}
+              class:list={navLink(activeNav === 'home')}
+            >
+              {common.home}
+            </a>
+          </li>
+          <li>
+            <a
+              href={catalog}
+              aria-current={activeNav === 'catalog' ? 'page' : undefined}
+              class:list={navLink(activeNav === 'catalog')}
+            >
+              {common.catalog}
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <LanguageSwitcher lang={lang} ptHref={ptHref} enHref={enHref} class="lg:order-4" />
+    </div>
+
+    <SkyModeSwitch lang={lang} name="sky-mode-header" class="lg:order-3 lg:ml-auto" />
+  </div>
+</header>
