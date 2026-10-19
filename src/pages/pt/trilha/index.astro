@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GuidedPath from '../../../components/GuidedPath.astro';
+import { GUIDED_UI } from '../../../lib/guided';
+
+const lang = 'pt' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${GUIDED_UI.pt.title} — Leitura do céu`}
+  description={GUIDED_UI.pt.lede}
+  ptHref="/pt/trilha/"
+  enHref="/en/guide/"
+>
+  <GuidedPath locale={lang} />
+</BaseLayout>

@@ -19,6 +19,7 @@ import {
   LAYER_ALTITUDE,
   LAYER_SPANS,
 } from '../lib/ui';
+import { GUIDED_UI } from '../lib/guided';
 import type { Locale } from '../lib/catalog/fixtures';
 
 interface Props {
@@ -35,6 +36,8 @@ const hero = LANDING_HERO[lang];
 const layersCopy = LANDING_LAYERS[lang];
 const reading = LANDING_READING[lang];
 const about = LANDING_ABOUT[lang];
+const guided = GUIDED_UI[lang];
+const guidedHref = `/${lang}/${guided.segment}/`;
 
 // Resolve a content-relative photo `src` to a built asset URL (same approach as
 // CatalogBrowse): keeps the pure model free of any asset concern.
@@ -103,6 +106,22 @@ const skyStrings = JSON.stringify({
     </div>
   </div>
   <script type="application/json" id="sky-strings" set:html={skyStrings} is:inline />
+</section>
+
+{/* ---- Guided path entry point -------------------------------------------- */}
+<section aria-labelledby="guided-cta-title" class="shell-wide pt-16 md:pt-24">
+  <div class="flex flex-col gap-5 rounded-3xl border border-border bg-accent p-7 shadow-elev1 sm:flex-row sm:items-center sm:justify-between sm:p-9">
+    <div class="max-w-prose">
+      <p class="eyebrow text-accent-foreground/70">{guided.navLabel}</p>
+      <p id="guided-cta-title" class="mt-2 font-display text-section font-semibold text-accent-foreground">{guided.landingNote}</p>
+    </div>
+    <a
+      href={guidedHref}
+      class="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-primary px-7 text-small font-semibold text-primary-foreground shadow-elev1 transition-colors hover:bg-primary/90"
+    >
+      {guided.landingCta}
+    </a>
+  </div>
 </section>
 
 {/* ---- The four altitude layers ------------------------------------------- */}
