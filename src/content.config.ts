@@ -102,7 +102,7 @@ const modifier = z.object({
 });
 
 const varieties = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/varieties' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/varieties', generateId: localePathId }),
   schema: modifier,
 });
 

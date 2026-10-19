@@ -10,15 +10,16 @@
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import SkyModeSwitch from './SkyModeSwitch.astro';
 import { BRAND, COMMON } from '../lib/ui';
-import { homeHref, catalogHref, opticsHref } from '../lib/paths';
+import { homeHref, catalogHref, opticsHref, varietiesHref } from '../lib/paths';
 import { OPTICS_UI } from '../lib/optics';
+import { VARIETY_UI } from '../lib/varieties';
 import type { Locale } from '../lib/catalog/fixtures';
 
 interface Props {
   lang: Locale;
   ptHref: string;
   enHref: string;
-  activeNav?: 'home' | 'catalog' | 'optics';
+  activeNav?: 'home' | 'catalog' | 'optics' | 'varieties';
 }
 const { lang, ptHref, enHref, activeNav } = Astro.props;
 const brand = BRAND[lang];
@@ -27,6 +28,8 @@ const home = homeHref(lang);
 const catalog = catalogHref(lang);
 const optics = opticsHref(lang);
 const opticsLabel = OPTICS_UI[lang].navLabel;
+const varieties = varietiesHref(lang);
+const varietiesLabel = VARIETY_UI[lang].navLabel;
 
 const navLink = (active: boolean) =>
   [
@@ -93,6 +96,15 @@ const navLink = (active: boolean) =>
             class:list={navLink(activeNav === 'optics')}
           >
             {opticsLabel}
+          </a>
+        </li>
+        <li>
+          <a
+            href={varieties}
+            aria-current={activeNav === 'varieties' ? 'page' : undefined}
+            class:list={navLink(activeNav === 'varieties')}
+          >
+            {varietiesLabel}
           </a>
         </li>
       </ul>
