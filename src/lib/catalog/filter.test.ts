@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCatalogModel, filterCatalog, weatherUseOptions } from './catalog';
+import { buildCatalogModel, filterCatalog, weatherThemeOptions } from './catalog';
 import { makeCloudEntry } from './fixtures';
 import type { CatalogModel } from './catalog';
 
@@ -97,36 +97,33 @@ describe('filterCatalog: free-text query', () => {
   });
 });
 
-describe('filterCatalog: weather-use', () => {
-  it('keeps only clouds whose weather-reading matches the selected value', () => {
-    const drizzle = 'Overcast and stable, usually light drizzle.';
-    const storms = 'Towering build-up; thunderstorms likely by afternoon.';
+describe('filterCatalog: weather-theme', () => {
+  it('keeps only clouds whose weather theme matches the selected value', () => {
     const model = buildCatalogModel(
       [
-        makeCloudEntry({ id: 'en/stratus', data: { slug: 'stratus', genus: 'stratus', weatherReading: drizzle } }),
-        makeCloudEntry({ id: 'en/cumulonimbus', data: { slug: 'cumulonimbus', genus: 'cumulonimbus', layer: 'vertical', weatherReading: storms } }),
+        makeCloudEntry({ id: 'en/stratus', data: { slug: 'stratus', genus: 'stratus', weatherTheme: 'overcast' } }),
+        makeCloudEntry({ id: 'en/cumulonimbus', data: { slug: 'cumulonimbus', genus: 'cumulonimbus', layer: 'vertical', weatherTheme: 'storm' } }),
       ],
       'en',
     );
-    expect(allSlugs(filterCatalog(model, { weatherUse: drizzle }))).toEqual(['stratus']);
+    expect(allSlugs(filterCatalog(model, { weatherTheme: 'overcast' }))).toEqual(['stratus']);
   });
 });
 
 describe('filterCatalog: composition across both criteria', () => {
-  it('applies weather-use AND query as an intersection', () => {
-    const storms = 'Thunderstorms likely.';
+  it('applies weather-theme AND query as an intersection', () => {
     const model = buildCatalogModel(
       [
-        // Matches the query but not the weather-use.
-        makeCloudEntry({ id: 'en/cumulus', data: { title: 'Cumulus', slug: 'cumulus', genus: 'cumulus', layer: 'vertical', weatherReading: 'Fair weather.' } }),
+        // Matches the query but not the weather theme.
+        makeCloudEntry({ id: 'en/cumulus', data: { title: 'Cumulus', slug: 'cumulus', genus: 'cumulus', layer: 'vertical', weatherTheme: 'fair' } }),
         // Matches both.
-        makeCloudEntry({ id: 'en/cumulonimbus', data: { title: 'Cumulonimbus', slug: 'cumulonimbus', genus: 'cumulonimbus', layer: 'vertical', weatherReading: storms } }),
-        // Matches the weather-use but not the query.
-        makeCloudEntry({ id: 'en/nimbostratus', data: { title: 'Nimbostratus', slug: 'nimbostratus', genus: 'nimbostratus', layer: 'vertical', weatherReading: storms } }),
+        makeCloudEntry({ id: 'en/cumulonimbus', data: { title: 'Cumulonimbus', slug: 'cumulonimbus', genus: 'cumulonimbus', layer: 'vertical', weatherTheme: 'storm' } }),
+        // Matches the weather theme but not the query.
+        makeCloudEntry({ id: 'en/nimbostratus', data: { title: 'Nimbostratus', slug: 'nimbostratus', genus: 'nimbostratus', layer: 'vertical', weatherTheme: 'storm' } }),
       ],
       'en',
     );
-    const filtered = filterCatalog(model, { weatherUse: storms, query: 'cumulo' });
+    const filtered = filterCatalog(model, { weatherTheme: 'storm', query: 'cumulo' });
     // Only cumulonimbus satisfies both. It is the primary member under Vertical;
     // its visitor copies under Low/Mid survive too, so dedupe to the distinct set.
     expect(new Set(allSlugs(filtered))).toEqual(new Set(['cumulonimbus']));
@@ -165,21 +162,20 @@ describe('filterCatalog: shape of the result', () => {
   });
 });
 
-describe('weatherUseOptions: vocabulary derived from content', () => {
-  it('returns the distinct non-empty weatherReading values, deterministically ordered', () => {
-    const drizzle = 'Overcast, light drizzle.';
-    const storms = 'Thunderstorms likely.';
+describe('weatherThemeOptions: vocabulary derived from content', () => {
+  it('returns the distinct themes present, in canonical weather-story order', () => {
     const model = buildCatalogModel(
       [
-        makeCloudEntry({ id: 'en/cirrus', data: { slug: 'cirrus', genus: 'cirrus', layer: 'high' } }), // no weatherReading
-        makeCloudEntry({ id: 'en/stratus', data: { slug: 'stratus', genus: 'stratus', weatherReading: drizzle } }),
-        makeCloudEntry({ id: 'en/stratocumulus', data: { slug: 'stratocumulus', genus: 'stratocumulus', weatherReading: drizzle } }), // duplicate value
-        makeCloudEntry({ id: 'en/cumulonimbus', data: { slug: 'cumulonimbus', genus: 'cumulonimbus', layer: 'vertical', weatherReading: storms } }),
+        makeCloudEntry({ id: 'en/cirrus', data: { slug: 'cirrus', genus: 'cirrus', layer: 'high' } }), // no theme
+        makeCloudEntry({ id: 'en/stratus', data: { slug: 'stratus', genus: 'stratus', weatherTheme: 'overcast' } }),
+        makeCloudEntry({ id: 'en/stratocumulus', data: { slug: 'stratocumulus', genus: 'stratocumulus', weatherTheme: 'overcast' } }), // duplicate theme
+        makeCloudEntry({ id: 'en/cumulus', data: { slug: 'cumulus', genus: 'cumulus', layer: 'vertical', weatherTheme: 'fair' } }),
+        makeCloudEntry({ id: 'en/cumulonimbus', data: { slug: 'cumulonimbus', genus: 'cumulonimbus', layer: 'vertical', weatherTheme: 'storm' } }),
       ],
       'en',
     );
-    // High → Mid → Low → Vertical walk: stratus+stratocumulus (Low) before cumulonimbus (Vertical);
-    // the duplicate drizzle value appears once; the reading-less cirrus contributes nothing.
-    expect(weatherUseOptions(model)).toEqual([drizzle, storms]);
+    // Returned in WEATHER_THEME_ORDER (fair → changing → overcast → showers → storm),
+    // not content order; the duplicate 'overcast' appears once; the theme-less cirrus adds nothing.
+    expect(weatherThemeOptions(model)).toEqual(['fair', 'overcast', 'storm']);
   });
 });

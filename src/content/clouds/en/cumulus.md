@@ -7,6 +7,7 @@ species: humilis
 layer: vertical
 summary: "The fluffy fair-weather clouds: white tufts with flat bases and cauliflower tops that start low but build upward."
 weatherReading: Small, flattened cumulus (humilis) is the signature of fair weather. Watch whether, through the afternoon, they grow taller into towers — that is when the weather can turn.
+weatherTheme: fair
 photos:
   - src: ./cumulus-humilis-field.jpg
     alt: Several white fair-weather cumulus clouds with flat bases over a green field.

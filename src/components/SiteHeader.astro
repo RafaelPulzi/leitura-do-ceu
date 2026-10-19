@@ -3,9 +3,10 @@
 // begin inside the sky rather than under a bar. `sky-ink` / `sky-ink-muted` are
 // contrast-verified against `sky-top` in all four phases.
 //
-// Below `lg` the bar carries two rows — identity + language, then the sky
-// control — because three control groups don't fit across a 390px phone. From
-// `lg` it collapses to one row via `display: contents`.
+// Below `lg` the bar stacks three rows — identity + language, the primary
+// nav, then the sky control — because the control groups don't fit across a
+// 390px phone. From `lg` it collapses to one row via `display: contents` on the
+// identity group plus `order` on the siblings.
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import SkyModeSwitch from './SkyModeSwitch.astro';
 import { BRAND, COMMON } from '../lib/ui';
@@ -60,40 +61,42 @@ const navLink = (active: boolean) =>
         </span>
       </a>
 
-      <nav aria-label={common.primaryNav} class="hidden sm:block lg:order-2">
-        <ul class="flex items-center gap-1">
-          <li>
-            <a
-              href={home}
-              aria-current={activeNav === 'home' ? 'page' : undefined}
-              class:list={navLink(activeNav === 'home')}
-            >
-              {common.home}
-            </a>
-          </li>
-          <li>
-            <a
-              href={catalog}
-              aria-current={activeNav === 'catalog' ? 'page' : undefined}
-              class:list={navLink(activeNav === 'catalog')}
-            >
-              {common.catalog}
-            </a>
-          </li>
-          <li>
-            <a
-              href={optics}
-              aria-current={activeNav === 'optics' ? 'page' : undefined}
-              class:list={navLink(activeNav === 'optics')}
-            >
-              {opticsLabel}
-            </a>
-          </li>
-        </ul>
-      </nav>
-
       <LanguageSwitcher lang={lang} ptHref={ptHref} enHref={enHref} class="lg:order-4" />
     </div>
+
+    {/* Its own full-width row below `lg`, so the primary links are always
+        reachable on a phone; folds into the single bar at `lg` via order. */}
+    <nav aria-label={common.primaryNav} class="lg:order-2">
+      <ul class="flex flex-wrap items-center gap-1">
+        <li>
+          <a
+            href={home}
+            aria-current={activeNav === 'home' ? 'page' : undefined}
+            class:list={navLink(activeNav === 'home')}
+          >
+            {common.home}
+          </a>
+        </li>
+        <li>
+          <a
+            href={catalog}
+            aria-current={activeNav === 'catalog' ? 'page' : undefined}
+            class:list={navLink(activeNav === 'catalog')}
+          >
+            {common.catalog}
+          </a>
+        </li>
+        <li>
+          <a
+            href={optics}
+            aria-current={activeNav === 'optics' ? 'page' : undefined}
+            class:list={navLink(activeNav === 'optics')}
+          >
+            {opticsLabel}
+          </a>
+        </li>
+      </ul>
+    </nav>
 
     <SkyModeSwitch lang={lang} name="sky-mode-header" class="lg:order-3 lg:ml-auto" />
   </div>

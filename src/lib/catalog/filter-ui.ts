@@ -9,7 +9,8 @@
 // DOM contract (set by the catalog pages):
 //   #catalog-model      — <script type="application/json"> holding the model
 //   #catalog-search     — <input type="search">
-//   #catalog-weather    — <select> of weather-reading values ("" = any)
+//   #catalog-weather    — radiogroup of weather-theme chips; the checked radio's
+//                         value is a WeatherTheme, or "" for "any" (ADR-0009)
 //   #catalog-results    — aria-live region for the result count (seam for #6)
 //   #catalog-empty      — the no-match empty-state panel (hidden with no JS)
 //   #catalog-reset      — the "clear search + filter" control inside that panel
@@ -22,7 +23,7 @@
 import { filterCatalog, type CatalogModel } from './catalog';
 import { catalogKey } from './keys';
 import { resultsCount } from './labels';
-import type { Locale } from './fixtures';
+import type { Locale, WeatherTheme } from './fixtures';
 
 /** The keys of every cloud node a filtered model still surfaces. */
 function survivingKeys(model: CatalogModel): Set<string> {
@@ -49,8 +50,16 @@ function distinctCount(model: CatalogModel): number {
 export function initCatalogFilter(locale: Locale): void {
   const modelEl = document.getElementById('catalog-model');
   const search = document.getElementById('catalog-search') as HTMLInputElement | null;
-  const weather = document.getElementById('catalog-weather') as HTMLSelectElement | null;
+  const weather = document.getElementById('catalog-weather');
   const results = document.getElementById('catalog-results');
+
+  /** The checked weather-theme chip's value, or undefined for "any". */
+  const readTheme = (): WeatherTheme | undefined => {
+    const checked = weather?.querySelector<HTMLInputElement>(
+      'input[name="weather-filter"]:checked',
+    );
+    return (checked?.value || undefined) as WeatherTheme | undefined;
+  };
   const emptyState = document.getElementById('catalog-empty');
   const reset = document.getElementById('catalog-reset');
   if (!modelEl?.textContent) return;
@@ -78,10 +87,10 @@ export function initCatalogFilter(locale: Locale): void {
 
   function apply(): void {
     const query = search?.value ?? '';
-    const weatherUse = weather?.value || undefined;
-    const filtering = query.trim() !== '' || weatherUse !== undefined;
+    const weatherTheme = readTheme();
+    const filtering = query.trim() !== '' || weatherTheme !== undefined;
 
-    const filtered = filterCatalog(model, { query, weatherUse });
+    const filtered = filterCatalog(model, { query, weatherTheme });
     const count = distinctCount(filtered);
 
     if (!filtering) {
@@ -104,10 +113,11 @@ export function initCatalogFilter(locale: Locale): void {
     if (results) results.textContent = resultsCount(locale, count);
   }
 
-  /** Clear the search text and the weather-use filter, restoring the full catalog. */
+  /** Clear the search text and the weather-theme filter, restoring the full catalog. */
   function resetFilters(): void {
     if (search) search.value = '';
-    if (weather) weather.value = '';
+    const allChip = weather?.querySelector<HTMLInputElement>('input[name="weather-filter"][value=""]');
+    if (allChip) allChip.checked = true;
     apply();
     search?.focus(); // return focus somewhere sensible for keyboard users
   }

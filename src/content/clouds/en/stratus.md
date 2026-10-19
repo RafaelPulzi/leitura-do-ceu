@@ -6,6 +6,7 @@ genus: stratus
 layer: low
 summary: A low, gray, uniform layer of cloud that covers the sky like a dropped ceiling, often bringing drizzle and reduced visibility.
 weatherReading: Overcast, stable weather, usually with light drizzle. When it burns off through the morning, better weather often follows. When it touches the ground, we call it fog.
+weatherTheme: overcast
 photos:
   - src: ./stratus-vodno.jpg
     alt: An unbroken stratus layer covering the sky above Mount Vodno in Skopje, with reduced visibility into the distance.

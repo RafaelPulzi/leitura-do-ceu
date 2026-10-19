@@ -20,6 +20,13 @@ export type CloudGenus =
 
 export type AltitudeLayer = 'high' | 'mid' | 'low' | 'vertical';
 
+/**
+ * The controlled weather-reading vocabulary (ADR-0009): a short, filterable
+ * theme per cloud, in weather-story order. Replaces filtering on the free-text
+ * `weatherReading`, which was long and uncomfortable as a filter control.
+ */
+export type WeatherTheme = 'fair' | 'changing' | 'overcast' | 'showers' | 'storm';
+
 /** The two site locales (matches the `pt/` | `en/` content-entry id prefix). */
 export type Locale = 'pt' | 'en';
 
@@ -52,8 +59,10 @@ export interface CloudData {
   layer: AltitudeLayer;
   species?: string;
   summary: string;
-  /** Free-text weather-reading note; the v1 weather-use vocabulary (ticket #5). */
+  /** Free-text weather-reading note; shown on the card (clamped) and the detail page. */
   weatherReading?: string;
+  /** Controlled theme for the weather-use filter (ADR-0009). */
+  weatherTheme?: WeatherTheme;
   photos: Photo[];
 }
 

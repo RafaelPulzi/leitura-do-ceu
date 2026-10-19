@@ -6,7 +6,7 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection, render } from 'astro:content';
 import { GENUS_SPANS } from '../lib/catalog/catalog';
-import { CLOUDS_SEGMENT, LAYER_STRINGS, latinName } from '../lib/catalog/labels';
+import { CLOUDS_SEGMENT, LAYER_STRINGS, WEATHER_THEME_LABELS, latinName } from '../lib/catalog/labels';
 import { CLOUD_DETAIL, LAYER_ALTITUDE } from '../lib/ui';
 import { catalogHref } from '../lib/paths';
 import type { CloudEntry } from '../lib/catalog/fixtures';
@@ -139,10 +139,17 @@ const related = all
 
     <p class="text-lede text-muted-foreground">{data.summary}</p>
 
-    {data.weatherReading && (
+    {(data.weatherTheme || data.weatherReading) && (
       <div class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
-        <p class="eyebrow text-muted-foreground">{t.weatherLabel}</p>
-        <p class="mt-2 font-semibold text-card-foreground">{data.weatherReading}</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="eyebrow text-muted-foreground">{t.weatherLabel}</p>
+          {data.weatherTheme && (
+            <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-micro font-semibold text-secondary-foreground">
+              {WEATHER_THEME_LABELS[locale][data.weatherTheme]}
+            </span>
+          )}
+        </div>
+        {data.weatherReading && <p class="mt-2 font-semibold text-card-foreground">{data.weatherReading}</p>}
       </div>
     )}
   </div>

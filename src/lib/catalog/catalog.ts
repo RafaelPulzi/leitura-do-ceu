@@ -11,7 +11,17 @@ import type {
   CloudGenus,
   Locale,
   Photo,
+  WeatherTheme,
 } from './fixtures';
+
+/** Weather-reading themes in weather-story order (ADR-0009). */
+export const WEATHER_THEME_ORDER: readonly WeatherTheme[] = [
+  'fair',
+  'changing',
+  'overcast',
+  'showers',
+  'storm',
+] as const;
 
 /** The four altitude layers, ground-up presentation order (ADR-0003). */
 export const LAYER_ORDER: readonly AltitudeLayer[] = [
@@ -74,11 +84,16 @@ export interface CatalogCloud {
   /** Canonical primary layer (its frontmatter `layer`) — where it is grouped. */
   layer: AltitudeLayer;
   /**
-   * Free-text weather-reading note, carried through so `filterCatalog` can match
-   * on it and `weatherUseOptions` can derive the v1 weather-use vocabulary from
-   * content (ticket #5). Absent when the cloud declares no `weatherReading`.
+   * Free-text weather-reading note, shown on the card (clamped to two lines) and
+   * in full on the detail page. Absent when the cloud declares no `weatherReading`.
    */
   weatherReading?: string;
+  /**
+   * Controlled weather theme (ADR-0009): what `filterCatalog` matches on and
+   * `weatherThemeOptions` derives the filter vocabulary from. Absent when the
+   * cloud declares no `weatherTheme`.
+   */
+  weatherTheme?: WeatherTheme;
   /**
    * The lower layers this cloud also reaches into (derived from genus), never
    * including its primary `layer`. Present only on spanning clouds; absent when
@@ -164,6 +179,7 @@ export function buildCatalogModel(clouds: CloudEntry[], locale: Locale): Catalog
       photo: entry.data.photos[0],
       layer: entry.data.layer,
       ...(entry.data.weatherReading ? { weatherReading: entry.data.weatherReading } : {}),
+      ...(entry.data.weatherTheme ? { weatherTheme: entry.data.weatherTheme } : {}),
       ...(spans.length > 0 ? { alsoAppearsIn: spans } : {}),
     };
   }
@@ -224,11 +240,10 @@ function searchableText(cloud: CatalogCloud): string {
 
 export interface FilterCriteria {
   /**
-   * A weather-reading value to match (one of `weatherUseOptions(model)`). A
-   * cloud is kept when its own `weatherReading` equals this. Omit to not filter
-   * on weather-use.
+   * A weather theme to match (one of `weatherThemeOptions(model)`). A cloud is
+   * kept when its own `weatherTheme` equals this. Omit to not filter on theme.
    */
-  weatherUse?: string;
+  weatherTheme?: WeatherTheme;
   /**
    * Free-text query, matched case- and diacritic-insensitively against the
    * common name, Latin genus, species and the "genus species" binomial. Empty
@@ -251,10 +266,10 @@ export interface FilterCriteria {
 export function filterCatalog(model: CatalogModel, criteria: FilterCriteria = {}): CatalogModel {
   const trimmedQuery = criteria.query?.trim();
   const needle = trimmedQuery ? fold(trimmedQuery) : undefined;
-  const weatherUse = criteria.weatherUse;
+  const weatherTheme = criteria.weatherTheme;
 
   function matches(cloud: CatalogCloud): boolean {
-    if (weatherUse !== undefined && cloud.weatherReading !== weatherUse) return false;
+    if (weatherTheme !== undefined && cloud.weatherTheme !== weatherTheme) return false;
     if (needle !== undefined && !fold(searchableText(cloud)).includes(needle)) return false;
     return true;
   }
@@ -274,27 +289,20 @@ export function filterCatalog(model: CatalogModel, criteria: FilterCriteria = {}
 }
 
 /**
- * The v1 weather-use vocabulary, DERIVED from catalog content rather than a
- * hand-maintained enum or schema change (spec: "Weather-use filter vocabulary").
- * Returns the distinct, non-empty `weatherReading` values present anywhere in
- * the model, in first-seen order over a deterministic walk (layers in order,
- * then primary groups; visitors add nothing new since they reference the same
- * clouds). Feed these straight into the filter control; a selected value is a
- * valid `weatherUse` for `filterCatalog`.
+ * The weather-use filter vocabulary (ADR-0009): the controlled `weatherTheme`
+ * values actually present in the model, returned in the canonical
+ * `WEATHER_THEME_ORDER` (weather-story order) so the filter control is short and
+ * deterministic. Visitors add nothing new since they reference the same clouds.
+ * A returned theme is a valid `weatherTheme` for `filterCatalog`.
  */
-export function weatherUseOptions(model: CatalogModel): string[] {
-  const seen = new Set<string>();
-  const options: string[] = [];
+export function weatherThemeOptions(model: CatalogModel): WeatherTheme[] {
+  const present = new Set<WeatherTheme>();
   for (const layer of model) {
     for (const group of layer.groups) {
       for (const cloud of group.clouds) {
-        const reading = cloud.weatherReading;
-        if (reading && !seen.has(reading)) {
-          seen.add(reading);
-          options.push(reading);
-        }
+        if (cloud.weatherTheme) present.add(cloud.weatherTheme);
       }
     }
   }
-  return options;
+  return WEATHER_THEME_ORDER.filter((theme) => present.has(theme));
 }
