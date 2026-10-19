@@ -6,6 +6,7 @@ genus: stratocumulus
 layer: low
 summary: "The most common low cloud on the planet: light- and dark-grey blocks and rolls packed into an uneven sheet across much of the sky."
 weatherReading: Usually brings cloudy but dry weather. It rarely gives more than light drizzle, and often breaks up through the day to let patches of blue show between the blocks.
+weatherTheme: overcast
 photos:
   - src: ./stratocumulus-joydeep.jpg
     alt: A low stratocumulus sheet of grey blocks with gaps of clear sky between them.

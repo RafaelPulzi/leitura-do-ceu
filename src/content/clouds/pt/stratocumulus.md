@@ -6,6 +6,7 @@ genus: stratocumulus
 layer: low
 summary: "A nuvem baixa mais comum do planeta: blocos e rolos cinza-claros e cinza-escuros, grudados numa camada irregular que cobre boa parte do céu."
 weatherReading: Costuma trazer tempo nublado, mas seco. Raramente dá mais que uma garoa fraca, e muitas vezes se abre ao longo do dia, deixando aparecer o azul entre os blocos.
+weatherTheme: overcast
 photos:
   - src: ./stratocumulus-joydeep.jpg
     alt: Camada baixa de estratocúmulo formada por blocos cinzentos com clareiras entre eles.

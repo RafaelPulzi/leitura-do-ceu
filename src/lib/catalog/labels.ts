@@ -2,7 +2,7 @@
 // imports, so the landing page (link targets) and the catalog page (section
 // anchor ids) share one source of truth and can never drift apart.
 
-import type { AltitudeLayer, CloudGenus, Locale } from './fixtures';
+import type { AltitudeLayer, CloudGenus, Locale, WeatherTheme } from './fixtures';
 
 /** Localised content-type segment for the clouds catalog (ADR-0005). */
 export const CLOUDS_SEGMENT: Record<Locale, string> = {
@@ -175,14 +175,35 @@ export const FILTER_STRINGS: Record<Locale, FilterStrings> = {
     searchLabel: 'Buscar por nome',
     searchPlaceholder: 'Nome comum ou latim…',
     weatherLabel: 'Leitura do tempo',
-    weatherAll: 'Qualquer leitura do tempo',
+    weatherAll: 'Todas',
   },
   en: {
     toolbarLabel: 'Filter and search clouds',
     searchLabel: 'Search by name',
     searchPlaceholder: 'Common or Latin name…',
     weatherLabel: 'Weather reading',
-    weatherAll: 'Any weather reading',
+    weatherAll: 'All',
+  },
+};
+
+/**
+ * Short, controlled labels for the weather themes (ADR-0009) — the filter chips
+ * and the per-card badge. One word each, so the control reads at a glance.
+ */
+export const WEATHER_THEME_LABELS: Record<Locale, Record<WeatherTheme, string>> = {
+  pt: {
+    fair: 'Estável',
+    changing: 'Mudança',
+    overcast: 'Encoberto',
+    showers: 'Pancadas',
+    storm: 'Tempestade',
+  },
+  en: {
+    fair: 'Settled',
+    changing: 'Changing',
+    overcast: 'Overcast',
+    showers: 'Showers',
+    storm: 'Storm',
   },
 };
 

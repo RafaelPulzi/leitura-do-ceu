@@ -6,6 +6,7 @@ genus: cumulonimbus
 layer: vertical
 summary: "A nuvem de tempestade: uma torre imensa que vai da camada baixa ao topo da troposfera e se achata no alto como uma bigorna."
 weatherReading: É a nuvem do tempo severo. Anuncia aguaceiros fortes, raios, rajadas de vento e, às vezes, granizo — muitas vezes dentro da hora seguinte. A bigorna aponta para onde a tempestade se dirige.
+weatherTheme: storm
 photos:
   - src: ./cumulonimbus-anvil-canberra.jpg
     alt: Grande cumulonimbo com topo achatado em forma de bigorna espalhando-se sobre a cidade.

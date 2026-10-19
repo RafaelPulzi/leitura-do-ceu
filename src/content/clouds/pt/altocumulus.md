@@ -7,6 +7,7 @@ species: floccus
 layer: mid
 summary: Bancos de pequenas porções arredondadas na camada média, lado a lado como escamas de peixe — o chamado "céu encarneirado".
 weatherReading: "Um céu encarneirado numa manhã quente e úmida sugere instabilidade crescente: há boa chance de pancadas ou trovoadas ainda no mesmo dia."
+weatherTheme: showers
 photos:
   - src: ./altocumulus-floccus-tuntorp.jpg
     alt: Céu coberto por pequenos flocos de altocúmulo regularmente espaçados, como escamas.

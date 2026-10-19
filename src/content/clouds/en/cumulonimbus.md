@@ -6,6 +6,7 @@ genus: cumulonimbus
 layer: vertical
 summary: "The storm cloud: a vast tower that runs from the low layer to the top of the troposphere and flattens out above into an anvil."
 weatherReading: This is the severe-weather cloud. It brings heavy downpours, lightning, wind gusts and sometimes hail — often within the next hour. The anvil points the way the storm is heading.
+weatherTheme: storm
 photos:
   - src: ./cumulonimbus-anvil-canberra.jpg
     alt: A large cumulonimbus with a flat, anvil-shaped top spreading over a city.

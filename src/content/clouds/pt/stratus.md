@@ -6,6 +6,7 @@ genus: stratus
 layer: low
 summary: Uma camada baixa, cinza e uniforme que cobre o céu como um teto rebaixado, muitas vezes trazendo garoa e visibilidade reduzida.
 weatherReading: Tempo encoberto e estável, em geral com garoa fraca. Quando se dissipa pela manhã, costuma abrir espaço para um dia melhor. Se encosta no solo, chama-se neblina.
+weatherTheme: overcast
 photos:
   - src: ./stratus-vodno.jpg
     alt: Uma camada contínua de estrato cobrindo todo o céu acima da montanha Vodno, em Skopje, com visibilidade reduzida à distância.

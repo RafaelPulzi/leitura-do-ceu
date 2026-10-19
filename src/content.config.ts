@@ -61,6 +61,8 @@ const clouds = defineCollection({
     accessoryClouds: z.array(reference('accessoryClouds')).optional(),
     summary: z.string(),
     weatherReading: z.string().optional(),
+    // Controlled weather-reading theme for the catalog filter (ADR-0009).
+    weatherTheme: z.enum(['fair', 'changing', 'overcast', 'showers', 'storm']).optional(),
     photos: z.array(photo).min(1),
   }),
 });
