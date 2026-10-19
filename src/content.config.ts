@@ -66,7 +66,7 @@ const clouds = defineCollection({
 });
 
 const skyOptics = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/sky-optics' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/sky-optics', generateId: localePathId }),
   schema: z.object({
     title: z.string(),
     slug: z.string(),

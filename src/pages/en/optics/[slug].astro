@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import OpticsDetail from '../../../components/OpticsDetail.astro';
+
+export async function getStaticPaths() {
+  const optics = await getCollection('skyOptics');
+  return optics
+    .filter((e) => e.id.startsWith('en/'))
+    .map((e) => ({ params: { slug: e.data.slug }, props: { entry: e } }));
+}
+
+const lang = 'en' as const;
+const { entry } = Astro.props;
+const ptHref = `/pt/optica/${entry.data.translatedSlug}/`;
+const enHref = `/en/optics/${entry.data.slug}/`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${entry.data.title} — Sky-reading`}
+  description={entry.data.summary}
+  ptHref={ptHref}
+  enHref={enHref}
+  activeNav="optics"
+>
+  <OpticsDetail locale={lang} entry={entry} />
+</BaseLayout>
