@@ -7,6 +7,7 @@ import type { AltitudeLayer, Locale } from './catalog/fixtures';
 import { CLOUDS_SEGMENT, LAYER_STRINGS } from './catalog/labels';
 import { OPTICS_SEGMENT } from './optics';
 import { VARIETIES_SEGMENT } from './varieties';
+import { FEATURES_SEGMENT } from './features';
 
 /** The per-locale home URL, e.g. `/pt/`. */
 export const homeHref = (locale: Locale): string => `/${locale}/`;
@@ -26,6 +27,10 @@ export const opticsHref = (locale: Locale): string =>
 /** The per-locale varieties browse URL, e.g. `/pt/variedades/`, `/en/varieties/`. */
 export const varietiesHref = (locale: Locale): string =>
   `/${locale}/${VARIETIES_SEGMENT[locale]}/`;
+
+/** The per-locale supplementary-features browse URL, e.g. `/pt/caracteristicas/`. */
+export const featuresHref = (locale: Locale): string =>
+  `/${locale}/${FEATURES_SEGMENT[locale]}/`;
 
 /** The other locale. */
 export const otherLocale = (locale: Locale): Locale =>

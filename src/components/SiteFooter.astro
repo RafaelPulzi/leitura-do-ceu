@@ -5,9 +5,10 @@ import { BRAND, COMMON, FOOTER } from '../lib/ui';
 import { GUIDED_UI } from '../lib/guided';
 import { OPTICS_UI } from '../lib/optics';
 import { VARIETY_UI } from '../lib/varieties';
+import { FEATURE_UI } from '../lib/features';
 import { LAYER_ORDER } from '../lib/catalog/catalog';
 import { LAYER_STRINGS } from '../lib/catalog/labels';
-import { homeHref, catalogHref, layerAnchorHref, opticsHref, varietiesHref } from '../lib/paths';
+import { homeHref, catalogHref, layerAnchorHref, opticsHref, varietiesHref, featuresHref } from '../lib/paths';
 import type { Locale } from '../lib/catalog/fixtures';
 
 interface Props {
@@ -42,6 +43,9 @@ const footer = FOOTER[lang];
         </li>
         <li>
           <a href={varietiesHref(lang)} class="inline-flex min-h-11 items-center font-semibold text-foreground hover:text-primary">{VARIETY_UI[lang].navLabel}</a>
+        </li>
+        <li>
+          <a href={featuresHref(lang)} class="inline-flex min-h-11 items-center font-semibold text-foreground hover:text-primary">{FEATURE_UI[lang].navLabel}</a>
         </li>
         <li>
           <a href={`/${lang}/${GUIDED_UI[lang].segment}/`} class="inline-flex min-h-11 items-center font-semibold text-foreground hover:text-primary">{GUIDED_UI[lang].navLabel}</a>
