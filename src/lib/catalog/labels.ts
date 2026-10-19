@@ -40,7 +40,8 @@ export interface LandingStrings {
   navLabel: string;
 }
 
-/** Copy for the per-locale landing page (shared by the `LayerLanding` component). */
+/** Legacy per-locale landing copy. The ported landing uses `src/lib/ui.ts`;
+ *  kept here for reference and any non-hero landing surface that still needs it. */
 export const LANDING_STRINGS: Record<Locale, LandingStrings> = {
   pt: {
     heading: 'Leitura do céu',

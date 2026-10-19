@@ -1,0 +1,582 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   LEITURA DO CÉU — design system
+   ----------------------------------------------------------------------------
+   Ported from the enter.pro React front into Astro. Everything in the product
+   is themed through the custom properties declared here. Components never carry
+   literal colours; they consume semantic tokens (`bg-card`,
+   `text-muted-foreground`, `border-border`, `bg-sky-top`, ...) so a whole
+   palette can be swapped by changing one attribute on <html>.
+
+   The sky is the theme. `<html data-sky="dawn|day|dusk|night">` selects one of
+   four palettes. `:root` carries the DAY palette as the base, so the page is
+   fully styled even before any script runs. The contrast ratios noted here were
+   verified on the source design (ADR-0007 AA target).
+
+   Phase gradient strings (`--sky-grad-*`) are deliberately phase-STATIC: all
+   four sky layers are always paintable at once, which makes the phase change a
+   pure opacity cross-fade instead of an impossible gradient interpolation.
+   ========================================================================== */
+
+@layer base {
+  :root {
+    /* ---- static, phase independent ------------------------------------ */
+    --radius: 0.875rem;
+
+    /* Cross-fade duration for the sky. Forced to 0ms under reduced motion. */
+    --sky-crossfade: 1200ms;
+    --enter-duration: 700ms;
+
+    --font-sans: "Cabin Variable", ui-sans-serif, system-ui, -apple-system,
+      "Segoe UI", Roboto, sans-serif;
+    --font-display: "Fraunces Variable", ui-serif, Georgia, "Times New Roman",
+      serif;
+
+    --header-h: 4rem;
+    --shell: 74rem;
+    --shell-wide: 84rem;
+
+    /* The four skies. Each ends on its own ground colour so the hero melts into
+       the page background with no seam. */
+    --sky-grad-dawn: linear-gradient(
+      180deg,
+      hsl(232 52% 79%) 0%,
+      hsl(348 56% 86%) 32%,
+      hsl(26 88% 84%) 64%,
+      hsl(24 44% 97%) 100%
+    );
+    --sky-grad-day: linear-gradient(
+      180deg,
+      hsl(206 88% 66%) 0%,
+      hsl(205 80% 78%) 28%,
+      hsl(203 76% 84%) 60%,
+      hsl(200 48% 97%) 100%
+    );
+    --sky-grad-dusk: linear-gradient(
+      180deg,
+      hsl(268 44% 18%) 0%,
+      hsl(320 26% 30%) 34%,
+      hsl(24 66% 38%) 62%,
+      hsl(262 26% 12%) 100%
+    );
+    --sky-grad-night: linear-gradient(
+      180deg,
+      hsl(232 46% 10%) 0%,
+      hsl(228 38% 16%) 38%,
+      hsl(224 30% 24%) 66%,
+      hsl(230 32% 9%) 100%
+    );
+
+    /* Fine photographic grain, laid over the sky only. */
+    --grain-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23g)'/%3E%3C/svg%3E");
+
+    /* ---- DAY palette (base) — `:root` intentionally equals data-sky="day" */
+    --background: 200 48% 97%;
+    --foreground: 214 48% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 214 48% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 214 48% 15%;
+
+    --primary: 210 74% 33%;
+    --primary-foreground: 200 60% 98%;
+
+    --secondary: 203 40% 92%;
+    --secondary-foreground: 214 48% 15%;
+
+    --muted: 203 40% 92%;
+    --muted-foreground: 211 26% 34%;
+
+    --accent: 199 62% 90%;
+    --accent-foreground: 214 55% 16%;
+
+    --destructive: 0 68% 42%;
+    --destructive-foreground: 0 60% 99%;
+
+    --border: 204 32% 83%;
+    --input: 208 26% 55%;
+    --ring: 213 72% 40%;
+
+    --sky-top: 206 88% 66%;
+    --sky-mid: 203 76% 84%;
+    --sky-horizon: 200 50% 93%;
+    --sky-ground: 200 48% 97%;
+    --sky-ink: 214 55% 14%;
+    --sky-ink-muted: 213 34% 22%;
+
+    --shadow-1: 0 1px 2px hsl(213 45% 25% / 0.07),
+      0 2px 8px hsl(213 45% 25% / 0.05);
+    --shadow-2: 0 2px 4px hsl(213 45% 25% / 0.08),
+      0 16px 38px -12px hsl(213 45% 25% / 0.2);
+    --shadow-3: 0 30px 64px -26px hsl(213 45% 25% / 0.3);
+
+    --grain-opacity: 0.05;
+  }
+
+  /* ---- DAWN · soft rose and peach, pale blue above --------------------- */
+  html[data-sky="dawn"] {
+    --background: 24 44% 97%;
+    --foreground: 264 28% 17%;
+
+    --card: 30 44% 99%;
+    --card-foreground: 264 28% 17%;
+
+    --popover: 30 44% 99%;
+    --popover-foreground: 264 28% 17%;
+
+    --primary: 12 58% 33%;
+    --primary-foreground: 20 60% 98%;
+
+    --secondary: 22 42% 93%;
+    --secondary-foreground: 264 28% 17%;
+
+    --muted: 22 42% 93%;
+    --muted-foreground: 320 12% 33%;
+
+    --accent: 30 72% 90%;
+    --accent-foreground: 12 45% 17%;
+
+    --destructive: 0 68% 42%;
+    --destructive-foreground: 0 60% 99%;
+
+    --border: 20 32% 84%;
+    --input: 16 24% 55%;
+    --ring: 14 62% 40%;
+
+    --sky-top: 232 52% 79%;
+    --sky-mid: 348 56% 86%;
+    --sky-horizon: 26 88% 84%;
+    --sky-ground: 24 44% 97%;
+    --sky-ink: 264 30% 15%;
+    --sky-ink-muted: 266 22% 27%;
+
+    --shadow-1: 0 1px 2px hsl(300 25% 25% / 0.07),
+      0 2px 8px hsl(300 25% 25% / 0.05);
+    --shadow-2: 0 2px 4px hsl(300 25% 25% / 0.08),
+      0 16px 38px -12px hsl(300 25% 25% / 0.2);
+    --shadow-3: 0 30px 64px -26px hsl(300 25% 25% / 0.3);
+
+    --grain-opacity: 0.05;
+  }
+
+  /* ---- DUSK · amber, coral and violet ---------------------------------- */
+  html[data-sky="dusk"] {
+    --background: 262 26% 12%;
+    --foreground: 30 32% 96%;
+
+    --card: 264 22% 17%;
+    --card-foreground: 30 32% 96%;
+
+    --popover: 264 22% 17%;
+    --popover-foreground: 30 32% 96%;
+
+    --primary: 30 78% 63%;
+    --primary-foreground: 268 42% 11%;
+
+    --secondary: 264 20% 22%;
+    --secondary-foreground: 30 32% 96%;
+
+    --muted: 264 20% 22%;
+    --muted-foreground: 272 16% 76%;
+
+    --accent: 268 24% 25%;
+    --accent-foreground: 30 32% 96%;
+
+    --destructive: 0 82% 66%;
+    --destructive-foreground: 0 60% 10%;
+
+    --border: 266 18% 27%;
+    --input: 268 20% 52%;
+    --ring: 34 82% 63%;
+
+    --sky-top: 268 44% 18%;
+    --sky-mid: 320 26% 30%;
+    --sky-horizon: 24 66% 38%;
+    --sky-ground: 262 26% 12%;
+    --sky-ink: 30 36% 97%;
+    --sky-ink-muted: 32 34% 95%;
+
+    --shadow-1: 0 1px 2px hsl(268 40% 4% / 0.4),
+      0 2px 10px hsl(268 40% 4% / 0.3);
+    --shadow-2: 0 2px 4px hsl(268 40% 4% / 0.45),
+      0 18px 42px -14px hsl(268 40% 4% / 0.7);
+    --shadow-3: 0 32px 68px -28px hsl(268 40% 4% / 0.85);
+
+    --grain-opacity: 0.07;
+  }
+
+  /* ---- NIGHT · deep indigo, cool and quiet ----------------------------- */
+  html[data-sky="night"] {
+    --background: 230 32% 9%;
+    --foreground: 220 30% 95%;
+
+    --card: 229 26% 13%;
+    --card-foreground: 220 30% 95%;
+
+    --popover: 229 26% 13%;
+    --popover-foreground: 220 30% 95%;
+
+    --primary: 202 78% 64%;
+    --primary-foreground: 230 45% 9%;
+
+    --secondary: 230 24% 17%;
+    --secondary-foreground: 220 30% 95%;
+
+    --muted: 230 24% 17%;
+    --muted-foreground: 222 18% 72%;
+
+    --accent: 230 26% 19%;
+    --accent-foreground: 220 30% 95%;
+
+    --destructive: 0 80% 64%;
+    --destructive-foreground: 0 60% 9%;
+
+    --border: 230 22% 22%;
+    --input: 228 24% 48%;
+    --ring: 202 82% 66%;
+
+    --sky-top: 232 46% 10%;
+    --sky-mid: 228 38% 16%;
+    --sky-horizon: 224 30% 24%;
+    --sky-ground: 230 32% 9%;
+    --sky-ink: 220 34% 96%;
+    --sky-ink-muted: 222 20% 78%;
+
+    --shadow-1: 0 1px 2px hsl(230 45% 3% / 0.45),
+      0 2px 10px hsl(230 45% 3% / 0.35);
+    --shadow-2: 0 2px 4px hsl(230 45% 3% / 0.5),
+      0 18px 42px -14px hsl(230 45% 3% / 0.75);
+    --shadow-3: 0 32px 68px -28px hsl(230 45% 3% / 0.9);
+
+    --grain-opacity: 0.07;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    font-weight: 600;
+    font-optical-sizing: auto;
+  }
+
+  /* One visible, high-contrast focus treatment for every control, everywhere. */
+  :focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 0.35rem;
+  }
+
+  /* Controls that sit *on the sky* — the masthead, the hero readout — take their
+     focus colour from the sky's own ink instead. */
+  .sky-hero :focus-visible,
+  .on-sky :focus-visible {
+    outline-color: hsl(var(--sky-ink));
+  }
+
+  ::selection {
+    background-color: hsl(var(--ring) / 0.28);
+  }
+
+  /* Anchor targets should clear the sticky masthead. */
+  [id] {
+    scroll-margin-top: calc(var(--header-h) + 5rem);
+  }
+
+  /* Map @tailwindcss/typography to the sky tokens so article prose reads
+     correctly in all four phases, not just light/dark. */
+  .prose {
+    --tw-prose-body: hsl(var(--foreground));
+    --tw-prose-headings: hsl(var(--foreground));
+    --tw-prose-lead: hsl(var(--muted-foreground));
+    --tw-prose-links: hsl(var(--primary));
+    --tw-prose-bold: hsl(var(--foreground));
+    --tw-prose-counters: hsl(var(--muted-foreground));
+    --tw-prose-bullets: hsl(var(--muted-foreground));
+    --tw-prose-hr: hsl(var(--border));
+    --tw-prose-quotes: hsl(var(--foreground));
+    --tw-prose-quote-borders: hsl(var(--border));
+    --tw-prose-captions: hsl(var(--muted-foreground));
+    --tw-prose-code: hsl(var(--foreground));
+    --tw-prose-pre-code: hsl(var(--card-foreground));
+    --tw-prose-pre-bg: hsl(var(--muted));
+    --tw-prose-th-borders: hsl(var(--border));
+    --tw-prose-td-borders: hsl(var(--border));
+  }
+  .prose :where(h2, h3, h4) {
+    font-family: var(--font-display);
+  }
+}
+
+@layer components {
+  /* ---- layout shells --------------------------------------------------- */
+  .shell {
+    width: 100%;
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .shell-wide {
+    width: 100%;
+    max-width: var(--shell-wide);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell,
+    .shell-wide {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* ---- the sky --------------------------------------------------------- */
+  .sky-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: hsl(var(--sky-ground));
+  }
+
+  .sky-stack {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Every phase is stacked at all times; only one is opaque. Changing phase is
+     therefore an opacity cross-fade, which also degrades to an instant swap
+     when --sky-crossfade is 0ms under prefers-reduced-motion. */
+  .sky {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--sky-crossfade) cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: opacity;
+  }
+
+  .sky-stack[data-sky="dawn"] .sky--dawn,
+  .sky-stack[data-sky="day"] .sky--day,
+  .sky-stack[data-sky="dusk"] .sky--dusk,
+  .sky-stack[data-sky="night"] .sky--night {
+    opacity: 1;
+  }
+
+  .sky--dawn {
+    background-image: var(--sky-grad-dawn);
+  }
+  .sky--day {
+    background-image: var(--sky-grad-day);
+  }
+  .sky--dusk {
+    background-image: var(--sky-grad-dusk);
+  }
+  .sky--night {
+    background-image: var(--sky-grad-night);
+  }
+
+  /* The luminary: a sun low in the east at dawn, high at noon, sinking and warm
+     at dusk, a small cool moon at night. */
+  .sky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .sky--dawn::after {
+    background-image: radial-gradient(
+      circle 30vmax at 22% 76%,
+      hsl(28 100% 86% / 0.92),
+      hsl(20 94% 78% / 0.34) 44%,
+      transparent 72%
+    );
+  }
+
+  .sky--day::after {
+    background-image: radial-gradient(
+      circle 36vmax at 78% 5%,
+      hsl(50 100% 97% / 0.85),
+      hsl(48 100% 88% / 0.26) 46%,
+      transparent 72%
+    );
+  }
+
+  .sky--dusk::after {
+    background-image: radial-gradient(
+      circle 32vmax at 32% 80%,
+      hsl(34 92% 62% / 0.7),
+      hsl(18 88% 52% / 0.3) 44%,
+      transparent 74%
+    );
+  }
+
+  .sky--night::after {
+    background-image: radial-gradient(
+      circle 16vmax at 74% 13%,
+      hsl(210 40% 93% / 0.5),
+      hsl(215 45% 80% / 0.14) 42%,
+      transparent 72%
+    );
+  }
+
+  /* A quiet star field, only for the night phase. */
+  .sky--night::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+        circle 1.5px at 12% 16%,
+        hsl(220 60% 97% / 0.85),
+        transparent 70%
+      ),
+      radial-gradient(
+        circle 1.1px at 37% 41%,
+        hsl(220 60% 97% / 0.6),
+        transparent 70%
+      ),
+      radial-gradient(
+        circle 1.7px at 62% 11%,
+        hsl(220 60% 97% / 0.8),
+        transparent 70%
+      ),
+      radial-gradient(
+        circle 1px at 83% 31%,
+        hsl(220 60% 97% / 0.55),
+        transparent 70%
+      ),
+      radial-gradient(
+        circle 1.3px at 23% 68%,
+        hsl(220 60% 97% / 0.5),
+        transparent 70%
+      ),
+      radial-gradient(
+        circle 1px at 55% 55%,
+        hsl(220 60% 97% / 0.45),
+        transparent 70%
+      );
+    background-size: 460px 420px;
+    opacity: 0.9;
+  }
+
+  .sky-hero__grain {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image: var(--grain-image);
+    background-repeat: repeat;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: overlay;
+  }
+
+  .sky-hero__body {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---- type helpers ---------------------------------------------------- */
+  .latin {
+    @apply font-display;
+    font-style: italic;
+    font-weight: 500;
+    font-optical-sizing: auto;
+  }
+
+  .eyebrow {
+    @apply text-micro font-semibold uppercase;
+  }
+
+  /* ---- segmented controls (language + sky theme) ----------------------- */
+  .segment {
+    @apply inline-flex items-center justify-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors;
+    min-height: 2.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .segment {
+      min-height: 2.5rem;
+    }
+  }
+
+  .segment-group {
+    @apply inline-flex items-center gap-1 rounded-full border p-1;
+  }
+}
+
+@layer utilities {
+  .text-shadow-ink {
+    text-shadow: 0 1px 0 hsl(var(--sky-ground) / 0.35);
+  }
+}
+
+/* ---- motion ------------------------------------------------------------ */
+@keyframes sky-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@layer utilities {
+  .animate-rise {
+    animation: sky-rise var(--enter-duration) cubic-bezier(0.2, 0.7, 0.2, 1)
+      both;
+  }
+
+  .animate-rise-late {
+    animation: sky-rise var(--enter-duration) cubic-bezier(0.2, 0.7, 0.2, 1)
+      0.12s both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Reduced motion: no sky cross-fade, no entrance motion, no smooth scrolling.
+   The phase change becomes an instant swap. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sky-crossfade: 0ms;
+    --enter-duration: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,16 +1,18 @@
 ---
-import CatalogLayout from '../../layouts/CatalogLayout.astro';
-import LayerLanding from '../../components/LayerLanding.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Landing from '../../components/Landing.astro';
+import { BRAND, LANDING_HERO } from '../../lib/ui';
 
 const lang = 'pt' as const;
 ---
 
-<CatalogLayout
+<BaseLayout
   lang={lang}
-  title="Leitura do céu"
-  description="Aprenda a identificar nuvens e a ler o céu. Gratuito e para todos."
+  title={`${BRAND.pt.name} — ${BRAND.pt.tagline}`}
+  description={LANDING_HERO.pt.lede}
   ptHref="/pt/"
   enHref="/en/"
+  activeNav="home"
 >
-  <LayerLanding locale={lang} />
-</CatalogLayout>
+  <Landing lang={lang} />
+</BaseLayout>
