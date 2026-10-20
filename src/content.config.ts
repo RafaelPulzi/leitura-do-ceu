@@ -112,7 +112,7 @@ const supplementaryFeatures = defineCollection({
 });
 
 const accessoryClouds = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/accessory-clouds' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/accessory-clouds', generateId: localePathId }),
   schema: modifier,
 });
 
