@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AccessoryDetail from '../../../components/AccessoryDetail.astro';
+
+export async function getStaticPaths() {
+  const accessory = await getCollection('accessoryClouds');
+  return accessory
+    .filter((e) => e.id.startsWith('en/'))
+    .map((e) => ({ params: { slug: e.data.slug }, props: { entry: e } }));
+}
+
+const lang = 'en' as const;
+const { entry } = Astro.props;
+const ptHref = `/pt/acessorias/${entry.data.translatedSlug}/`;
+const enHref = `/en/accessory/${entry.data.slug}/`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${entry.data.title} — Sky-reading`}
+  description={entry.data.description}
+  ptHref={ptHref}
+  enHref={enHref}
+  activeNav="accessory"
+>
+  <AccessoryDetail locale={lang} entry={entry} />
+</BaseLayout>

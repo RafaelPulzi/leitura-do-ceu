@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AccessoryBrowse from '../../../components/AccessoryBrowse.astro';
+import { ACCESSORY_UI } from '../../../lib/accessory';
+
+const lang = 'pt' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${ACCESSORY_UI.pt.heading} — Leitura do céu`}
+  description={ACCESSORY_UI.pt.lede}
+  ptHref="/pt/acessorias/"
+  enHref="/en/accessory/"
+  activeNav="accessory"
+>
+  <AccessoryBrowse locale={lang} />
+</BaseLayout>

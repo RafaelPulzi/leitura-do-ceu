@@ -10,17 +10,18 @@
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import SkyModeSwitch from './SkyModeSwitch.astro';
 import { BRAND, COMMON } from '../lib/ui';
-import { homeHref, catalogHref, opticsHref, varietiesHref, featuresHref } from '../lib/paths';
+import { homeHref, catalogHref, opticsHref, varietiesHref, featuresHref, accessoryHref } from '../lib/paths';
 import { OPTICS_UI } from '../lib/optics';
 import { VARIETY_UI } from '../lib/varieties';
 import { FEATURE_UI } from '../lib/features';
+import { ACCESSORY_UI } from '../lib/accessory';
 import type { Locale } from '../lib/catalog/fixtures';
 
 interface Props {
   lang: Locale;
   ptHref: string;
   enHref: string;
-  activeNav?: 'home' | 'catalog' | 'optics' | 'varieties' | 'features';
+  activeNav?: 'home' | 'catalog' | 'optics' | 'varieties' | 'features' | 'accessory';
 }
 const { lang, ptHref, enHref, activeNav } = Astro.props;
 const brand = BRAND[lang];
@@ -33,6 +34,18 @@ const varieties = varietiesHref(lang);
 const varietiesLabel = VARIETY_UI[lang].navLabel;
 const features = featuresHref(lang);
 const featuresLabel = FEATURE_UI[lang].navLabel;
+const accessory = accessoryHref(lang);
+const accessoryLabel = ACCESSORY_UI[lang].navLabel;
+
+// The three cloud-modifier sections fold into one "More" disclosure so the bar
+// stays comfortable. The group is "active" when any of them is the current page.
+const moreLabel = lang === 'pt' ? 'Mais' : 'More';
+const moreActive = activeNav === 'varieties' || activeNav === 'features' || activeNav === 'accessory';
+const moreItems = [
+  { href: varieties, label: varietiesLabel, key: 'varieties' as const },
+  { href: features, label: featuresLabel, key: 'features' as const },
+  { href: accessory, label: accessoryLabel, key: 'accessory' as const },
+];
 
 const navLink = (active: boolean) =>
   [
@@ -102,22 +115,40 @@ const navLink = (active: boolean) =>
           </a>
         </li>
         <li>
-          <a
-            href={varieties}
-            aria-current={activeNav === 'varieties' ? 'page' : undefined}
-            class:list={navLink(activeNav === 'varieties')}
-          >
-            {varietiesLabel}
-          </a>
-        </li>
-        <li>
-          <a
-            href={features}
-            aria-current={activeNav === 'features' ? 'page' : undefined}
-            class:list={navLink(activeNav === 'features')}
-          >
-            {featuresLabel}
-          </a>
+          <details class="relative">
+            <summary
+              class:list={[
+                'inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full px-3 text-small font-semibold transition-colors marker:content-[""] [&::-webkit-details-marker]:hidden',
+                moreActive
+                  ? 'bg-sky-ink/10 text-sky-ink'
+                  : 'text-sky-ink-muted hover:bg-sky-ink/10 hover:text-sky-ink',
+              ]}
+              aria-current={moreActive ? 'page' : undefined}
+            >
+              {moreLabel}
+              <span aria-hidden="true" class="text-[0.7em]">&#9660;</span>
+            </summary>
+            <ul class="absolute left-0 top-full z-50 mt-1 min-w-44 rounded-2xl border border-border bg-card p-1.5 shadow-elev2">
+              {
+                moreItems.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      aria-current={activeNav === item.key ? 'page' : undefined}
+                      class:list={[
+                        'flex min-h-11 items-center rounded-xl px-3 text-small font-semibold transition-colors',
+                        activeNav === item.key
+                          ? 'bg-secondary text-secondary-foreground'
+                          : 'text-foreground hover:bg-muted',
+                      ]}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </details>
         </li>
       </ul>
     </nav>

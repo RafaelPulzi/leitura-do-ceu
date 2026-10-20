@@ -8,6 +8,7 @@ import { CLOUDS_SEGMENT, LAYER_STRINGS } from './catalog/labels';
 import { OPTICS_SEGMENT } from './optics';
 import { VARIETIES_SEGMENT } from './varieties';
 import { FEATURES_SEGMENT } from './features';
+import { ACCESSORY_SEGMENT } from './accessory';
 
 /** The per-locale home URL, e.g. `/pt/`. */
 export const homeHref = (locale: Locale): string => `/${locale}/`;
@@ -31,6 +32,10 @@ export const varietiesHref = (locale: Locale): string =>
 /** The per-locale supplementary-features browse URL, e.g. `/pt/caracteristicas/`. */
 export const featuresHref = (locale: Locale): string =>
   `/${locale}/${FEATURES_SEGMENT[locale]}/`;
+
+/** The per-locale accessory-clouds browse URL, e.g. `/pt/acessorias/`, `/en/accessory/`. */
+export const accessoryHref = (locale: Locale): string =>
+  `/${locale}/${ACCESSORY_SEGMENT[locale]}/`;
 
 /** The other locale. */
 export const otherLocale = (locale: Locale): Locale =>

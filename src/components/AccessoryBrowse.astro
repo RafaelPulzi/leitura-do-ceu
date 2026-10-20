@@ -1,0 +1,74 @@
+---
+// The accessory-clouds browse body for one locale: a sky header, then a grid of
+// cards (photo, name, short description, the genera it appears with). Mirrors
+// VarietiesBrowse / FeaturesBrowse.
+import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
+import SkyCanvas from './SkyCanvas.astro';
+import { latinName } from '../lib/catalog/labels';
+import { ACCESSORY_SEGMENT, ACCESSORY_UI, type AccessoryEntry } from '../lib/accessory';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = ACCESSORY_UI[locale];
+const segment = ACCESSORY_SEGMENT[locale];
+
+const entries = (await getCollection('accessoryClouds')) as unknown as AccessoryEntry[];
+const mine = entries
+  .filter((e) => e.id.startsWith(`${locale}/`))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title));
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/accessory-clouds/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+function resolvePhoto(id: string, src: string): string | undefined {
+  const dir = id.split('/').slice(0, -1).join('/');
+  const file = src.replace(/^\.\//, '');
+  return images[`/src/content/accessory-clouds/${dir}/${file}`]?.default.src;
+}
+---
+
+<section aria-labelledby="accessory-title" class="sky-hero pb-12 pt-10 md:pb-16 md:pt-14">
+  <SkyCanvas />
+  <div class="sky-hero__grain" aria-hidden="true"></div>
+  <div class="sky-hero__body shell-wide">
+    <p class="eyebrow text-sky-ink-muted">{t.navLabel}</p>
+    <h1 id="accessory-title" class="mt-3 text-title font-semibold text-balance text-sky-ink">{t.heading}</h1>
+    <p class="mt-4 max-w-prose text-lede text-sky-ink">{t.lede}</p>
+  </div>
+</section>
+
+<div class="shell-wide pb-24 pt-14 md:pt-20">
+  <ul class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    {
+      mine.map((v) => {
+        const photo = v.data.photos?.[0];
+        const photoUrl = photo ? resolvePhoto(v.id, photo.src) : undefined;
+        const appliesTo = v.data.appliesTo.map((g) => latinName(g)).join(', ');
+        return (
+          <li class="h-full">
+            <a
+              href={`/${locale}/${segment}/${v.data.slug}/`}
+              class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2"
+            >
+              {photoUrl && (
+                <figure class="m-0 aspect-[4/3] overflow-hidden bg-muted">
+                  <img src={photoUrl} alt={photo?.alt} loading="lazy" decoding="async" width={1200} height={900} class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                </figure>
+              )}
+              <div class="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+                <h2 class="latin text-xl font-semibold leading-tight">{v.data.title}</h2>
+                <p class="line-clamp-3 text-small text-muted-foreground">{v.data.description}</p>
+                <p class="mt-auto pt-2 text-micro font-semibold uppercase text-muted-foreground">{t.appliesToLabel}: <span class="latin normal-case">{appliesTo}</span></p>
+              </div>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
