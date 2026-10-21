@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SpecialBrowse from '../../../components/SpecialBrowse.astro';
+import { SPECIAL_UI } from '../../../lib/special';
+
+const lang = 'en' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${SPECIAL_UI.en.heading} — Sky-reading`}
+  description={SPECIAL_UI.en.lede}
+  ptHref="/pt/especiais/"
+  enHref="/en/special/"
+  activeNav="special"
+>
+  <SpecialBrowse locale={lang} />
+</BaseLayout>

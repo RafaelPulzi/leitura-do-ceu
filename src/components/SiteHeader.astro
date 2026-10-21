@@ -10,18 +10,19 @@
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import SkyModeSwitch from './SkyModeSwitch.astro';
 import { BRAND, COMMON } from '../lib/ui';
-import { homeHref, catalogHref, opticsHref, varietiesHref, featuresHref, accessoryHref } from '../lib/paths';
+import { homeHref, catalogHref, opticsHref, varietiesHref, featuresHref, accessoryHref, specialHref } from '../lib/paths';
 import { OPTICS_UI } from '../lib/optics';
 import { VARIETY_UI } from '../lib/varieties';
 import { FEATURE_UI } from '../lib/features';
 import { ACCESSORY_UI } from '../lib/accessory';
+import { SPECIAL_UI } from '../lib/special';
 import type { Locale } from '../lib/catalog/fixtures';
 
 interface Props {
   lang: Locale;
   ptHref: string;
   enHref: string;
-  activeNav?: 'home' | 'catalog' | 'optics' | 'varieties' | 'features' | 'accessory';
+  activeNav?: 'home' | 'catalog' | 'optics' | 'varieties' | 'features' | 'accessory' | 'special';
 }
 const { lang, ptHref, enHref, activeNav } = Astro.props;
 const brand = BRAND[lang];
@@ -36,15 +37,22 @@ const features = featuresHref(lang);
 const featuresLabel = FEATURE_UI[lang].navLabel;
 const accessory = accessoryHref(lang);
 const accessoryLabel = ACCESSORY_UI[lang].navLabel;
+const special = specialHref(lang);
+const specialLabel = SPECIAL_UI[lang].navLabel;
 
 // The three cloud-modifier sections fold into one "More" disclosure so the bar
 // stays comfortable. The group is "active" when any of them is the current page.
 const moreLabel = lang === 'pt' ? 'Mais' : 'More';
-const moreActive = activeNav === 'varieties' || activeNav === 'features' || activeNav === 'accessory';
+const moreActive =
+  activeNav === 'varieties' ||
+  activeNav === 'features' ||
+  activeNav === 'accessory' ||
+  activeNav === 'special';
 const moreItems = [
   { href: varieties, label: varietiesLabel, key: 'varieties' as const },
   { href: features, label: featuresLabel, key: 'features' as const },
   { href: accessory, label: accessoryLabel, key: 'accessory' as const },
+  { href: special, label: specialLabel, key: 'special' as const },
 ];
 
 const navLink = (active: boolean) =>

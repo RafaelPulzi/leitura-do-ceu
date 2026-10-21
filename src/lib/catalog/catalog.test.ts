@@ -23,6 +23,20 @@ describe('buildCatalogModel', () => {
     expect(byLayer.low.groups).not.toEqual([]);
   });
 
+  it('keeps special clouds (those with a specialKind) out of the altitude catalog', () => {
+    const entries = [
+      makeCloudEntry({ id: 'en/stratus', data: { genus: 'stratus', layer: 'low', slug: 'stratus', title: 'Stratus' } }),
+      makeCloudEntry({
+        id: 'en/silvagenitus',
+        data: { genus: 'stratus', layer: 'low', slug: 'silvagenitus', title: 'Silvagenitus', specialKind: 'silvagenitus' },
+      }),
+    ];
+    const low = buildCatalogModel(entries, 'en').find((l) => l.layer === 'low')!;
+    const slugs = low.groups.flatMap((g) => g.clouds.map((c) => c.slug));
+    expect(slugs).toEqual(['stratus']);
+    expect(slugs).not.toContain('silvagenitus');
+  });
+
   it('places a cloud under its frontmatter layer, in its genus group', () => {
     const model = buildCatalogModel([makeCloudEntry({ id: 'en/stratus' })], 'en');
     const low = model.find((l) => l.layer === 'low')!;
