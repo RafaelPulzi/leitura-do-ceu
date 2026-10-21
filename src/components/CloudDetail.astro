@@ -8,7 +8,8 @@ import { getCollection, render } from 'astro:content';
 import { GENUS_SPANS } from '../lib/catalog/catalog';
 import { CLOUDS_SEGMENT, LAYER_STRINGS, WEATHER_THEME_LABELS, latinName } from '../lib/catalog/labels';
 import { CLOUD_DETAIL, LAYER_ALTITUDE } from '../lib/ui';
-import { catalogHref } from '../lib/paths';
+import { catalogHref, specialHref } from '../lib/paths';
+import { SPECIAL_KIND_LABELS, SPECIAL_UI } from '../lib/special';
 import type { CloudEntry } from '../lib/catalog/fixtures';
 
 interface Props {
@@ -27,6 +28,15 @@ const genusLatin = latinName(data.genus);
 const layerLabel = LAYER_STRINGS[locale][data.layer].label;
 const altitude = LAYER_ALTITUDE[data.layer];
 
+// Special clouds (those with a `specialKind`) belong to the Special-clouds
+// section, so their back link and related list point there rather than at the
+// altitude catalog.
+const special = SPECIAL_UI[locale];
+const isSpecial = Boolean(data.specialKind);
+const specialKind = data.specialKind ? SPECIAL_KIND_LABELS[locale][data.specialKind] : undefined;
+const backHref = isSpecial ? specialHref(locale) : catalogHref(locale);
+const backLabel = isSpecial ? special.back : t.back;
+
 // Lower layers this cloud's genus reaches into (ADR-0003), excluding its own.
 const alsoIn = (GENUS_SPANS[data.genus] ?? []).filter((l) => l !== data.layer);
 const alsoInNames = alsoIn.map((l) => LAYER_STRINGS[locale][l].label).join(', ');
@@ -44,16 +54,20 @@ function resolvePhoto(id: string, src: string): string | undefined {
 const photo = data.photos[0];
 const photoUrl = resolvePhoto(entry.id, photo.src);
 
-// Other clouds in the same primary layer and locale, excluding this one.
+// Related clouds, same locale, excluding this one. A special cloud relates to
+// the OTHER special clouds (grouped by cause, not altitude); an ordinary cloud
+// relates to the others in its layer, with special clouds kept out so they only
+// surface in their own section.
 const all = await getCollection('clouds');
 const related = all
   .filter(
     (e) =>
       e.id.startsWith(`${locale}/`) &&
-      e.data.layer === data.layer &&
-      e.id !== entry.id,
+      e.id !== entry.id &&
+      (isSpecial ? Boolean(e.data.specialKind) : !e.data.specialKind && e.data.layer === data.layer),
   )
   .sort((a, b) => a.data.title.localeCompare(b.data.title));
+const relatedTitle = isSpecial ? special.relatedTitle : t.relatedTitle;
 ---
 
 <section class="sky-hero pb-12 pt-8 md:pb-16 md:pt-12">
@@ -67,11 +81,11 @@ const related = all
 
   <div class="sky-hero__body shell-wide">
     <a
-      href={catalogHref(locale)}
+      href={backHref}
       class="inline-flex min-h-11 items-center gap-2 text-small font-semibold text-sky-ink-muted transition-colors hover:text-sky-ink"
     >
       <span aria-hidden="true">&larr;</span>
-      {t.back}
+      {backLabel}
     </a>
 
     <h1 class="mt-3 text-title font-semibold text-sky-ink">{data.title}</h1>
@@ -152,6 +166,30 @@ const related = all
         {data.weatherReading && <p class="mt-2 font-semibold text-card-foreground">{data.weatherReading}</p>}
       </div>
     )}
+
+    {specialKind && (
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+        <p class="eyebrow text-muted-foreground">{special.originLabel}</p>
+        <p class="latin mt-1.5 text-body font-semibold text-card-foreground">{specialKind.name}</p>
+        <p class="mt-1 text-small text-muted-foreground">{specialKind.blurb}</p>
+        {(data.genitusFrom || data.mutatusFrom) && (
+          <dl class="mt-4 flex flex-col gap-2 text-small">
+            {data.genitusFrom && (
+              <div class="flex flex-wrap gap-x-2">
+                <dt class="font-semibold text-foreground">{special.genitusLabel}:</dt>
+                <dd class="text-muted-foreground">{data.genitusFrom}</dd>
+              </div>
+            )}
+            {data.mutatusFrom && (
+              <div class="flex flex-wrap gap-x-2">
+                <dt class="font-semibold text-foreground">{special.mutatusLabel}:</dt>
+                <dd class="text-muted-foreground">{data.mutatusFrom}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </div>
+    )}
   </div>
 </div>
 
@@ -163,7 +201,7 @@ const related = all
 
 {related.length > 0 && (
   <section aria-labelledby="related-title" class="shell-wide pt-16">
-    <h2 id="related-title" class="text-section font-semibold">{t.relatedTitle}</h2>
+    <h2 id="related-title" class="text-section font-semibold">{relatedTitle}</h2>
     <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
       {related.map((e) => {
         const rPhoto = resolvePhoto(e.id, e.data.photos[0].src);

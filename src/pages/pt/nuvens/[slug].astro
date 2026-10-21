@@ -15,6 +15,8 @@ const lang = 'pt' as const;
 const { entry } = Astro.props;
 const ptHref = `/pt/nuvens/${entry.data.slug}/`;
 const enHref = `/en/clouds/${entry.data.translatedSlug}/`;
+// A special cloud belongs to the Special-clouds section — highlight it there.
+const activeNav = entry.data.specialKind ? 'special' : 'catalog';
 ---
 
 <BaseLayout
@@ -23,7 +25,7 @@ const enHref = `/en/clouds/${entry.data.translatedSlug}/`;
   description={entry.data.summary}
   ptHref={ptHref}
   enHref={enHref}
-  activeNav="catalog"
+  activeNav={activeNav}
 >
   <CloudDetail locale={lang} entry={entry} />
 </BaseLayout>

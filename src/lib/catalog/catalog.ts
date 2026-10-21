@@ -165,7 +165,13 @@ function byTitleThenSlug(a: CatalogCloud, b: CatalogCloud): number {
  * @param locale The locale to build for (`pt` | `en`).
  */
 export function buildCatalogModel(clouds: CloudEntry[], locale: Locale): CatalogModel {
-  const mine = clouds.filter((entry) => entry.id.startsWith(`${locale}/`));
+  // Ordinary catalog only: special clouds (those carrying a `specialKind`) form
+  // from non-ordinary causes and live in their own Special-clouds section, so
+  // they are kept out of the altitude browse here (and out of the landing-page
+  // and guided-path models that build from this same function).
+  const mine = clouds.filter(
+    (entry) => entry.id.startsWith(`${locale}/`) && !entry.data.specialKind,
+  );
 
   /** Project an entry to its render shape, with its derived span set. */
   function toCloud(entry: CloudEntry): CatalogCloud {

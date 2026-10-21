@@ -21,6 +21,19 @@ export type CloudGenus =
 export type AltitudeLayer = 'high' | 'mid' | 'low' | 'vertical';
 
 /**
+ * A special cloud's forming cause (WMO "special clouds" / genitus-mutatus of a
+ * non-ordinary source). Mirrors the `specialKind` enum in the `clouds` schema.
+ * A cloud carrying one of these is shown in the Special-clouds section, not the
+ * ordinary altitude catalog.
+ */
+export type SpecialKind =
+  | 'flammagenitus'
+  | 'homogenitus'
+  | 'silvagenitus'
+  | 'cataractagenitus'
+  | 'homomutatus';
+
+/**
  * The controlled weather-reading vocabulary (ADR-0009): a short, filterable
  * theme per cloud, in weather-story order. Replaces filtering on the free-text
  * `weatherReading`, which was long and uncomfortable as a filter control.
@@ -63,6 +76,16 @@ export interface CloudData {
   weatherReading?: string;
   /** Controlled theme for the weather-use filter (ADR-0009). */
   weatherTheme?: WeatherTheme;
+  /**
+   * Set only on a SPECIAL cloud: the non-ordinary cause that forms it. Its
+   * presence is what moves the cloud out of the ordinary altitude catalog and
+   * into the Special-clouds section (see `buildCatalogModel`).
+   */
+  specialKind?: SpecialKind;
+  /** Free-text source a special cloud is BORN FROM part of (e.g. "a wildfire"). */
+  genitusFrom?: string;
+  /** Free-text source a special cloud is TRANSFORMED FROM the whole of. */
+  mutatusFrom?: string;
   photos: Photo[];
 }
 
