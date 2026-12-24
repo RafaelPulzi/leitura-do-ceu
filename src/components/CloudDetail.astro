@@ -9,6 +9,7 @@ import { GENUS_SPANS } from '../lib/catalog/catalog';
 import { CLOUDS_SEGMENT, LAYER_STRINGS, WEATHER_THEME_LABELS, latinName } from '../lib/catalog/labels';
 import { CLOUD_DETAIL, LAYER_ALTITUDE } from '../lib/ui';
 import { MAPS_SEGMENT, READING_SEGMENT } from '../lib/reading';
+import { motherSuffix, MOTHER_UI, RELATION_LABELS } from '../lib/mother';
 import { catalogHref, specialHref } from '../lib/paths';
 import { SPECIAL_KIND_LABELS, SPECIAL_UI } from '../lib/special';
 import type { CloudEntry } from '../lib/catalog/fixtures';
@@ -89,6 +90,12 @@ for (const section of lessonSections) {
     });
   }
 }
+// A mother-cloud form names where it came from, and links to it (ADR-0012).
+const motherUi = MOTHER_UI[locale];
+const mother = data.motherCloud;
+const motherRelation = mother ? RELATION_LABELS[locale][mother.relation] : undefined;
+const motherHrefForEntry = mother ? `/${locale}/${segment}/${mother.genus}/` : undefined;
+
 const inContextTitle =
   locale === 'pt' ? 'Onde esta nuvem entra na leitura' : 'Where this cloud fits in the reading';
 
@@ -189,6 +196,22 @@ const relatedTitle = isSpecial ? special.relatedTitle : t.relatedTitle;
           )}
         </div>
         {data.weatherReading && <p class="mt-2 font-semibold text-card-foreground">{data.weatherReading}</p>}
+      </div>
+    )}
+
+    {mother && motherRelation && (
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+        <p class="eyebrow text-muted-foreground">{motherUi.originLabel}</p>
+        <p class="latin mt-1.5 text-body font-semibold text-card-foreground">
+          {latinName(mother.genus)} &middot; -{motherSuffix(mother.genus, mother.relation)}
+        </p>
+        <p class="mt-1 text-small text-muted-foreground">{motherRelation.blurb}</p>
+        <a
+          href={motherHrefForEntry}
+          class="mt-3 inline-flex min-h-11 items-center text-small font-semibold text-primary hover:underline"
+        >
+          {motherUi.motherLinkLabel}
+        </a>
       </div>
     )}
 

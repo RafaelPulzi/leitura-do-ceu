@@ -82,12 +82,22 @@ export interface CloudData {
    * into the Special-clouds section (see `buildCatalogModel`).
    */
   specialKind?: SpecialKind;
+  /**
+   * Set on a MOTHER-CLOUD form: which genus it grew out of, and whether part of
+   * it (`genitus`) or the whole of it (`mutatus`). Locale-neutral, so the
+   * Mother-clouds browse can group by it (ADR-0012). Distinct from the two
+   * free-text fields below, which carry prose for the five special clouds.
+   */
+  motherCloud?: { genus: CloudGenus; relation: MotherRelation };
   /** Free-text source a special cloud is BORN FROM part of (e.g. "a wildfire"). */
   genitusFrom?: string;
   /** Free-text source a special cloud is TRANSFORMED FROM the whole of. */
   mutatusFrom?: string;
   photos: Photo[];
 }
+
+/** Whether a mother-cloud form grew from PART of its mother or ALL of it. */
+export type MotherRelation = 'genitus' | 'mutatus';
 
 /** A cloud-entry-shaped object: `astro:content`'s `{ id, data }` surface. */
 export interface CloudEntry {

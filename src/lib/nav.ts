@@ -19,6 +19,7 @@ import {
   featuresHref,
   homeHref,
   mapsHref,
+  motherHref,
   nowHref,
   opticsHref,
   readingHref,
@@ -32,6 +33,7 @@ import { FEATURE_UI } from './features';
 import { ACCESSORY_UI } from './accessory';
 import { SPECIAL_UI } from './special';
 import { MAPS_UI, READING_UI } from './reading';
+import { MOTHER_UI } from './mother';
 
 /** Every page that the chrome can mark as current. */
 export type NavKey =
@@ -45,6 +47,7 @@ export type NavKey =
   | 'reading'
   | 'maps'
   | 'now'
+  | 'mother'
   | 'guide';
 
 export interface NavItem {
@@ -79,6 +82,7 @@ const HINTS: Record<Locale, Record<string, string>> = {
     features: 'Partes anexas à nuvem',
     accessory: 'Nuvens menores que acompanham',
     special: 'Nascidas de fogo, floresta ou avião',
+    mother: 'Nascidas de outras nuvens',
   },
   en: {
     reading: 'Principles, sequences and signs',
@@ -88,6 +92,7 @@ const HINTS: Record<Locale, Record<string, string>> = {
     features: 'Parts attached to the cloud',
     accessory: 'Smaller clouds that travel along',
     special: 'Born of fire, forest or aircraft',
+    mother: 'Born of other clouds',
   },
 };
 
@@ -152,6 +157,12 @@ export function primaryNav(locale: Locale): NavEntry[] {
           label: SPECIAL_UI[locale].navLabel,
           href: specialHref(locale),
           hint: hint.special,
+        },
+        {
+          key: 'mother',
+          label: MOTHER_UI[locale].navLabel,
+          href: motherHref(locale),
+          hint: hint.mother,
         },
       ],
     },

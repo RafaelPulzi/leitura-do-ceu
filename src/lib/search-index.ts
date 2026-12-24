@@ -10,6 +10,7 @@ import { VARIETIES_SEGMENT } from './varieties';
 import { FEATURES_SEGMENT } from './features';
 import { ACCESSORY_SEGMENT } from './accessory';
 import { MAPS_SEGMENT, READING_SEGMENT } from './reading';
+import { motherSuffix } from './mother';
 import type { SearchDoc } from './search';
 
 /** Entries of one locale only; the id is `<locale>/<slug>` (see content.config). */
@@ -34,7 +35,13 @@ export async function buildSearchIndex(locale: Locale): Promise<SearchDoc[]> {
   };
 
   for (const e of mine(await getCollection('clouds'), locale)) {
-    push('cloud', CLOUDS_SEGMENT[locale], e.data, latinName(e.data.genus, e.data.species));
+    // A mother-cloud form carries its suffix in the Latin line on screen, so it
+    // has to be searchable too: typing 'cumulonimbogenitus' should find it.
+    const m = e.data.motherCloud;
+    const latin = [latinName(e.data.genus, e.data.species), m && motherSuffix(m.genus, m.relation)]
+      .filter(Boolean)
+      .join(' ');
+    push('cloud', CLOUDS_SEGMENT[locale], e.data, latin);
   }
   for (const e of mine(await getCollection('skyOptics'), locale)) {
     push('optic', OPTICS_SEGMENT[locale], e.data);
