@@ -3,7 +3,6 @@ title: Cirro
 slug: cirrus
 translatedSlug: cirrus
 genus: cirrus
-species: fibratus
 layer: high
 summary: Nuvens altas, finas e esbranquiçadas, feitas de cristais de gelo, que aparecem como fios e tufos desfiados no alto do céu azul.
 weatherReading: Em geral indicam bom tempo no momento, mas quando os cirros aumentam, se espessam e invadem o céu, costumam anunciar a aproximação de uma frente quente nas 24 a 48 horas seguintes.

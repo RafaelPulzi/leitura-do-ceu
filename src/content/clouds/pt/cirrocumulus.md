@@ -2,7 +2,6 @@
 slug: cirrocumulus
 translatedSlug: cirrocumulus
 genus: cirrocumulus
-species: stratiformis
 layer: high
 weatherTheme: changing
 title: "Cirrocúmulo"

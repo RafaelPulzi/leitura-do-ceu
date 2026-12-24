@@ -306,3 +306,128 @@ export const FOOTER: Record<Locale, FooterStrings> = {
     note: 'A free, account-free guide, following the World Meteorological Organization classification.',
   },
 };
+
+// --- Site-wide search (the masthead dialog) --------------------------------
+// The catalog keeps its own filter; this one finds anything, anywhere — a reader
+// who already knows the word "mamma" should not have to guess which of the six
+// browse pages holds it.
+
+export interface SearchStrings {
+  /** Label on the masthead trigger. */
+  trigger: string;
+  /** Accessible name of the dialog. */
+  dialogLabel: string;
+  /** `<label>` for the query field (visually hidden; never the only label). */
+  inputLabel: string;
+  placeholder: string;
+  /** Accessible name of the results listbox. */
+  resultsLabel: string;
+  close: string;
+  /** Status line before anything has been typed. */
+  hint: string;
+  /** Status line while the index is being fetched. */
+  loading: string;
+  /** Status line when the index could not be fetched — never faked. */
+  error: string;
+  /** Status line for exactly one hit. */
+  resultCountOne: string;
+  /** Status line for several hits; `{n}` is replaced with the count. */
+  resultCountMany: string;
+  /** Status line for no hits; `{q}` is replaced with the query as typed. */
+  noResults: string;
+}
+
+export const SEARCH_UI: Record<Locale, SearchStrings> = {
+  pt: {
+    trigger: 'Buscar',
+    dialogLabel: 'Buscar no guia',
+    inputLabel: 'Buscar nuvens, fenômenos e leituras',
+    placeholder: 'Nome, latim ou assunto…',
+    resultsLabel: 'Resultados da busca',
+    close: 'Fechar',
+    hint: 'Digite pelo menos duas letras. Busca nuvens, fenômenos ópticos, variedades, características e leituras.',
+    loading: 'Carregando o índice…',
+    error: 'Não foi possível carregar o índice de busca. Tente de novo ou use o menu.',
+    resultCountOne: '1 resultado',
+    resultCountMany: '{n} resultados',
+    noResults: 'Nada encontrado para “{q}”.',
+  },
+  en: {
+    trigger: 'Search',
+    dialogLabel: 'Search the guide',
+    inputLabel: 'Search clouds, phenomena and readings',
+    placeholder: 'Name, Latin or topic…',
+    resultsLabel: 'Search results',
+    close: 'Close',
+    hint: 'Type at least two letters. Searches clouds, optical phenomena, varieties, features and readings.',
+    loading: 'Loading the index…',
+    error: 'The search index could not be loaded. Try again, or use the menu.',
+    resultCountOne: '1 result',
+    resultCountMany: '{n} results',
+    noResults: 'Nothing found for “{q}”.',
+  },
+};
+
+// --- Landing: the three teaching surfaces ----------------------------------
+// The landing already explains *how* the sky is read in three cards. These
+// three cards say *where to go and keep reading* — the sky-reading lessons, the
+// map-reading lessons, and the live page that joins them to a real sky. Without
+// them the two new sections would only be reachable from the masthead menu.
+
+export interface PathwayCard {
+  title: string;
+  body: string;
+  cta: string;
+}
+
+export interface PathwaysStrings {
+  eyebrow: string;
+  title: string;
+  lede: string;
+  reading: PathwayCard;
+  maps: PathwayCard;
+  now: PathwayCard;
+}
+
+export const LANDING_PATHWAYS: Record<Locale, PathwaysStrings> = {
+  pt: {
+    eyebrow: 'Depois do catálogo',
+    title: 'Da nuvem ao tempo real',
+    lede: 'Reconhecer a nuvem é o começo. Estas três trilhas levam da nuvem isolada ao céu inteiro, do céu inteiro ao mapa, e do mapa de volta ao que está acontecendo agora onde você está.',
+    reading: {
+      title: 'Como ler o céu',
+      body: 'Os princípios, as sequências das frentes e os sinais isolados que transformam uma observação em previsão para as próximas horas.',
+      cta: 'Começar pelos princípios',
+    },
+    maps: {
+      title: 'Como ler mapas',
+      body: 'Isóbaras, frentes, satélite, radar e sondagens: a escala de mil quilômetros a que a nuvem sobre a sua cabeça pertence.',
+      cta: 'Abrir a carta sinótica',
+    },
+    now: {
+      title: 'Céu agora',
+      body: 'Os quatro números da leitura do céu — nuvem por camada, pressão, vento e base — para o lugar que você escolher, em tempo real.',
+      cta: 'Ver o céu agora',
+    },
+  },
+  en: {
+    eyebrow: 'Beyond the catalog',
+    title: 'From the cloud to real time',
+    lede: 'Recognising the cloud is the start. These three tracks lead from one cloud to the whole sky, from the whole sky to the map, and from the map back to what is happening above you right now.',
+    reading: {
+      title: 'How to read the sky',
+      body: 'The principles, the frontal sequences and the single signs that turn an observation into a forecast for the next few hours.',
+      cta: 'Start with the principles',
+    },
+    maps: {
+      title: 'How to read maps',
+      body: 'Isobars, fronts, satellite, radar and soundings: the thousand-kilometre scale the cloud over your head belongs to.',
+      cta: 'Open the synoptic chart',
+    },
+    now: {
+      title: 'Sky now',
+      body: "Sky-reading's four readings — cloud by layer, pressure, wind and base — for a place you choose, live.",
+      cta: 'See the sky now',
+    },
+  },
+};

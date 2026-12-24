@@ -18,6 +18,11 @@ This file is a glossary and only a glossary — no implementation details, no ro
 - **OpticalPhenomenon** — an atmospheric optical effect such as a halo, parhelion, corona, iridescence, crepuscular/anticrepuscular ray, sun pillar, glory, or Fata Morgana. *Not a cloud* — it is a light effect, usually caused by refraction, reflection, or diffraction in ice crystals, water droplets, or air layers. Modeled as its own Astro content collection, parallel to `Cloud`.
 - **Guided path** (PT: *trilha guiada*) — the optional first-visitor track that walks a new user through a short, hand-picked sequence of clouds and a quiz before releasing them into the full catalog. Overlay on the reference catalog, never a replacement. Progress persists in `localStorage`; no accounts.
 
+- **Lesson** — an entry in one of the two teaching collections (`skyReading`, `mapReading`). *Not a specimen*: it has no genus, no layer and no Latin name, and it is ordered by a hand-authored `order` rather than alphabetically (ADR-0010). A lesson may reference clouds and optical phenomena; those references are authored once and read back on both sides.
+- **Map-reading** (PT: *ler mapas*) — the companion section to sky-reading: reading synoptic charts, satellite imagery, radar and soundings, so the reader can place the cloud overhead inside the system it belongs to. Grouped by `surface`, never by altitude.
+- **Surface** (map-reading) — which instrument or chart a map-reading lesson teaches: `synoptic`, `satellite`, `radar`, `sounding`, `model`. The grouping axis of the map-reading browse, exactly as `kind` is for sky-reading.
+- **Real scale** (PT: *escala real*) — the honest framing of the live-weather page: a model's view of a grid cell a few kilometres wide, compared against the sky overhead. Never presented as a measurement at the reader's feet (ADR-0011).
+
 ### WMO cloud taxonomy (authoritative — do not drift)
 
 - **Genus** — one of the 10 canonical cloud families: *Cirrus*, *Cirrocumulus*, *Cirrostratus*, *Altocumulus*, *Altostratus*, *Nimbostratus*, *Stratocumulus*, *Stratus*, *Cumulus*, *Cumulonimbus*. Every `Cloud` entry belongs to exactly one genus.

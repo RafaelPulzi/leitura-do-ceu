@@ -3,7 +3,6 @@ title: Altocumulus
 slug: altocumulus
 translatedSlug: altocumulus
 genus: altocumulus
-species: floccus
 layer: mid
 summary: Banks of small rounded clumps in the middle layer, set side by side like fish scales — the classic "mackerel sky".
 weatherReading: "A mackerel sky on a warm, humid morning hints at growing instability: there is a fair chance of showers or thunderstorms later the same day."

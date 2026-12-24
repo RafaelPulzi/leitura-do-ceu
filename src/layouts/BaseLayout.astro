@@ -12,6 +12,7 @@ import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { COMMON } from '../lib/ui';
+import type { NavKey } from '../lib/nav';
 import type { Locale } from '../lib/catalog/fixtures';
 
 interface Props {
@@ -21,7 +22,7 @@ interface Props {
   /** Counterpart URLs for the language switcher. */
   ptHref: string;
   enHref: string;
-  activeNav?: 'home' | 'catalog' | 'optics' | 'varieties' | 'features' | 'accessory' | 'special';
+  activeNav?: NavKey;
 }
 const { lang, title, description, ptHref, enHref, activeNav } = Astro.props;
 ---

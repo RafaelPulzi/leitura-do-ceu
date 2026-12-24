@@ -1,0 +1,107 @@
+---
+// The browse body for either teaching section (ADR-0010). One component, two
+// sections: `section` picks the collection, the grouping axis, the group labels
+// and the copy, so sky-reading and map-reading can never drift apart in layout
+// while staying free to differ in content.
+//
+// Lessons carry no required photo, so the cards are typographic: a number, the
+// title, the summary, and the forecast horizon when the lesson has one. The
+// number is the reading order, which is the whole point of the section.
+import { getCollection } from 'astro:content';
+import SkyCanvas from './SkyCanvas.astro';
+import {
+  buildLessonModel,
+  KIND_LABELS,
+  KIND_ORDER,
+  MAPS_SEGMENT,
+  MAPS_UI,
+  READING_SEGMENT,
+  READING_UI,
+  SURFACE_LABELS,
+  SURFACE_ORDER,
+  type GroupStrings,
+  type LessonData,
+  type LessonEntry,
+} from '../lib/reading';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  locale: Locale;
+  section: 'sky' | 'map';
+}
+const { locale, section } = Astro.props;
+
+const isSky = section === 'sky';
+const t = isSky ? READING_UI[locale] : MAPS_UI[locale];
+const segment = (isSky ? READING_SEGMENT : MAPS_SEGMENT)[locale];
+const axis = isSky ? 'kind' : 'surface';
+const order = isSky ? KIND_ORDER : SURFACE_ORDER;
+// One record keyed by string: the two sections label different axes, and the
+// browse only ever looks up the key it was given.
+const groupLabels: Record<string, GroupStrings> = isSky
+  ? KIND_LABELS[locale]
+  : SURFACE_LABELS[locale];
+
+const entries = (await getCollection(isSky ? 'skyReading' : 'mapReading')) as unknown as LessonEntry<
+  LessonData & Record<string, unknown>
+>[];
+const model = buildLessonModel(entries, locale, axis, order as readonly string[]);
+
+// The card number is the position in the WHOLE section, not inside the group, so
+// a reader can follow it straight down the page as one sequence.
+let counter = 0;
+const numbered = model.map((group) => ({
+  ...group,
+  lessons: group.lessons.map((lesson) => ({ lesson, n: ++counter })),
+}));
+const total = counter;
+---
+
+<section aria-labelledby="lessons-title" class="sky-hero pb-12 pt-10 md:pb-16 md:pt-14">
+  <SkyCanvas />
+  <div class="sky-hero__grain" aria-hidden="true"></div>
+  <div class="sky-hero__body shell-wide">
+    <p class="eyebrow text-sky-ink-muted">{t.navLabel}</p>
+    <h1 id="lessons-title" class="mt-3 text-title font-semibold text-balance text-sky-ink">{t.heading}</h1>
+    <p class="mt-4 max-w-prose text-lede text-sky-ink">{t.lede}</p>
+  </div>
+</section>
+
+<div class="shell-wide pb-24">
+  {
+    numbered.map((group) => {
+      const g = groupLabels[group.key];
+      return (
+        <section aria-labelledby={`group-${group.key}`} class="pt-14 md:pt-20">
+          <header class="max-w-prose border-t border-border pt-8">
+            <p class="eyebrow text-muted-foreground">{t.groupLabel}</p>
+            <h2 id={`group-${group.key}`} class="mt-2 text-title font-semibold">{g.label}</h2>
+            <p class="mt-3 text-lede text-muted-foreground">{g.blurb}</p>
+          </header>
+
+          <ol class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {group.lessons.map(({ lesson, n }) => (
+              <li class="h-full">
+                <a
+                  href={`/${locale}/${segment}/${lesson.data.slug}/`}
+                  class="group flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2"
+                >
+                  <p class="eyebrow text-muted-foreground">
+                    {n} / {total}
+                  </p>
+                  <h3 class="font-display text-xl font-semibold leading-tight">{lesson.data.title}</h3>
+                  <p class="flex-1 text-small text-muted-foreground">{lesson.data.summary}</p>
+                  {lesson.data.horizon && (
+                    <p class="text-micro font-semibold uppercase text-muted-foreground">
+                      {t.horizonLabel}: {lesson.data.horizon}
+                    </p>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    })
+  }
+</div>

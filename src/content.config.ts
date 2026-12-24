@@ -116,10 +116,45 @@ const accessoryClouds = defineCollection({
   schema: modifier,
 });
 
+// --- Teaching collections (ADR-0010) --------------------------------------
+// A lesson is not a specimen: it has no genus, no layer and no Latin name.
+// `order` is authored by hand because a sequence read out of order teaches the
+// wrong thing, so the alphabetical sort the catalog uses is not acceptable here.
+const lesson = {
+  title: z.string(),
+  slug: z.string(),
+  translatedSlug: z.string(),
+  summary: z.string(),
+  order: z.number().int(),
+  /** The forecast range the lesson serves, e.g. "0–2 h". Free text, localised. */
+  horizon: z.string().optional(),
+  relatedClouds: z.array(reference('clouds')).optional(),
+  relatedOptics: z.array(reference('skyOptics')).optional(),
+  photos: z.array(photo).optional(),
+};
+
+const skyReading = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/sky-reading', generateId: localePathId }),
+  schema: z.object({
+    ...lesson,
+    kind: z.enum(['principle', 'sequence', 'sign', 'safety']),
+  }),
+});
+
+const mapReading = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/map-reading', generateId: localePathId }),
+  schema: z.object({
+    ...lesson,
+    surface: z.enum(['synoptic', 'satellite', 'radar', 'sounding', 'model']),
+  }),
+});
+
 export const collections = {
   clouds,
   skyOptics,
   varieties,
   supplementaryFeatures,
   accessoryClouds,
+  skyReading,
+  mapReading,
 };

@@ -3,7 +3,6 @@ title: Cúmulo
 slug: cumulus
 translatedSlug: cumulus
 genus: cumulus
-species: humilis
 layer: vertical
 summary: "As nuvens fofas de bom tempo: tufos brancos de base plana e topo em couve-flor, que nascem baixos mas crescem para cima."
 weatherReading: Cúmulos pequenos e achatados (humilis) são a assinatura do bom tempo. Vigie se, ao longo da tarde, eles crescerem em altura e virarem torres — aí o tempo pode virar.

@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LessonDetail from '../../../components/LessonDetail.astro';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('skyReading');
+  return lessons
+    .filter((e) => e.id.startsWith('pt/'))
+    .map((e) => ({ params: { slug: e.data.slug }, props: { entry: e } }));
+}
+
+const lang = 'pt' as const;
+const { entry } = Astro.props;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${entry.data.title} — Leitura do céu`}
+  description={entry.data.summary}
+  ptHref={`/pt/leitura/${entry.data.slug}/`}
+  enHref={`/en/reading/${entry.data.translatedSlug}/`}
+  activeNav="reading"
+>
+  <LessonDetail locale={lang} section="sky" entry={entry} />
+</BaseLayout>

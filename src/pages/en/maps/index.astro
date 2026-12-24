@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LessonBrowse from '../../../components/LessonBrowse.astro';
+import { MAPS_UI } from '../../../lib/reading';
+
+const lang = 'en' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${MAPS_UI.en.heading} — Sky-reading`}
+  description={MAPS_UI.en.lede}
+  ptHref="/pt/mapas/"
+  enHref="/en/maps/"
+  activeNav="maps"
+>
+  <LessonBrowse locale={lang} section="map" />
+</BaseLayout>

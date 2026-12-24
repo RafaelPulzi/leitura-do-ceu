@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NowPanel from '../../../components/NowPanel.astro';
+import { NOW_UI } from '../../../lib/now';
+
+const lang = 'en' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${NOW_UI.en.heading} — Sky-reading`}
+  description={NOW_UI.en.lede}
+  ptHref="/pt/agora/"
+  enHref="/en/now/"
+  activeNav="now"
+>
+  <NowPanel locale={lang} />
+</BaseLayout>

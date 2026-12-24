@@ -3,7 +3,6 @@ title: Cirrus
 slug: cirrus
 translatedSlug: cirrus
 genus: cirrus
-species: fibratus
 layer: high
 summary: High, thin, whitish clouds made of ice crystals, appearing as delicate wisps and tufts streaked high across the blue.
 weatherReading: Usually a sign of fair weather for now, but when cirrus thickens, multiplies and spreads across the sky it often announces an approaching warm front within the next 24 to 48 hours.

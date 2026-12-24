@@ -8,7 +8,7 @@ import { getCollection } from 'astro:content';
 import SkyCanvas from './SkyCanvas.astro';
 import { buildCatalogModel, LAYER_ORDER } from '../lib/catalog/catalog';
 import { LAYER_STRINGS } from '../lib/catalog/labels';
-import { catalogHref, layerAnchorHref } from '../lib/paths';
+import { catalogHref, layerAnchorHref, mapsHref, nowHref, readingHref } from '../lib/paths';
 import {
   BRAND,
   SKY,
@@ -16,6 +16,7 @@ import {
   LANDING_LAYERS,
   LANDING_READING,
   LANDING_ABOUT,
+  LANDING_PATHWAYS,
   LAYER_ALTITUDE,
   LAYER_SPANS,
 } from '../lib/ui';
@@ -36,6 +37,15 @@ const hero = LANDING_HERO[lang];
 const layersCopy = LANDING_LAYERS[lang];
 const reading = LANDING_READING[lang];
 const about = LANDING_ABOUT[lang];
+const pathways = LANDING_PATHWAYS[lang];
+
+// The three teaching surfaces, in the order a reader meets them: read the sky,
+// then the map, then both against a live one.
+const pathwayCards = [
+  { card: pathways.reading, href: readingHref(lang) },
+  { card: pathways.maps, href: mapsHref(lang) },
+  { card: pathways.now, href: nowHref(lang) },
+];
 const guided = GUIDED_UI[lang];
 const guidedHref = `/${lang}/${guided.segment}/`;
 
@@ -207,6 +217,35 @@ const skyStrings = JSON.stringify({
       ))
     }
   </ol>
+</section>
+
+{/* ---- Where to keep reading ----------------------------------------------- */}
+<section aria-labelledby="pathways-title" class="shell-wide pt-20 md:pt-28">
+  <header class="max-w-prose">
+    <p class="eyebrow text-muted-foreground">{pathways.eyebrow}</p>
+    <h2 id="pathways-title" class="mt-3 text-title font-semibold">{pathways.title}</h2>
+    <p class="mt-4 text-lede text-muted-foreground">{pathways.lede}</p>
+  </header>
+
+  <ul class="mt-10 grid gap-6 md:grid-cols-3">
+    {
+      pathwayCards.map(({ card, href }) => (
+        <li class="h-full">
+          <a
+            href={href}
+            class="group flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2"
+          >
+            <h3 class="text-section font-semibold">{card.title}</h3>
+            <p class="flex-1 text-muted-foreground">{card.body}</p>
+            <p class="inline-flex items-center gap-2 text-small font-semibold text-primary">
+              {card.cta}
+              <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">&rarr;</span>
+            </p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </section>
 
 {/* ---- About --------------------------------------------------------------- */}

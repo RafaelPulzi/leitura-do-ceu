@@ -3,7 +3,6 @@ title: Cumulus
 slug: cumulus
 translatedSlug: cumulus
 genus: cumulus
-species: humilis
 layer: vertical
 summary: "The fluffy fair-weather clouds: white tufts with flat bases and cauliflower tops that start low but build upward."
 weatherReading: Small, flattened cumulus (humilis) is the signature of fair weather. Watch whether, through the afternoon, they grow taller into towers — that is when the weather can turn.

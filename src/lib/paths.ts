@@ -10,6 +10,7 @@ import { VARIETIES_SEGMENT } from './varieties';
 import { FEATURES_SEGMENT } from './features';
 import { ACCESSORY_SEGMENT } from './accessory';
 import { SPECIAL_SEGMENT } from './special';
+import { MAPS_SEGMENT, NOW_SEGMENT, READING_SEGMENT } from './reading';
 
 /** The per-locale home URL, e.g. `/pt/`. */
 export const homeHref = (locale: Locale): string => `/${locale}/`;
@@ -45,3 +46,15 @@ export const specialHref = (locale: Locale): string =>
 /** The other locale. */
 export const otherLocale = (locale: Locale): Locale =>
   locale === 'pt' ? 'en' : 'pt';
+
+/** The per-locale sky-reading URL, e.g. `/pt/leitura/`, `/en/reading/` (ADR-0010). */
+export const readingHref = (locale: Locale): string =>
+  `/${locale}/${READING_SEGMENT[locale]}/`;
+
+/** The per-locale map-reading URL, e.g. `/pt/mapas/`, `/en/maps/` (ADR-0010). */
+export const mapsHref = (locale: Locale): string =>
+  `/${locale}/${MAPS_SEGMENT[locale]}/`;
+
+/** The per-locale live-weather URL, e.g. `/pt/agora/`, `/en/now/` (ADR-0011). */
+export const nowHref = (locale: Locale): string =>
+  `/${locale}/${NOW_SEGMENT[locale]}/`;
