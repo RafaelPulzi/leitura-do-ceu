@@ -34,7 +34,7 @@ const nav = primaryNav(lang);
 
 const navLink = (active: boolean) =>
   [
-    'inline-flex min-h-11 items-center rounded-full px-3 text-small font-semibold transition-colors',
+    'inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-small font-semibold transition-colors',
     active
       ? 'bg-sky-ink/10 text-sky-ink'
       : 'text-sky-ink-muted hover:bg-sky-ink/10 hover:text-sky-ink',
@@ -61,7 +61,7 @@ const navLink = (active: boolean) =>
         </span>
         <span class="flex flex-col leading-tight">
           <span class="font-display text-[1.0625rem] font-semibold text-sky-ink">{brand.name}</span>
-          <span class="hidden text-micro font-semibold uppercase text-sky-ink-muted sm:block">{brand.tagline}</span>
+          <span class="hidden whitespace-nowrap text-micro font-semibold uppercase text-sky-ink-muted sm:block">{brand.tagline}</span>
         </span>
       </a>
 
@@ -70,7 +70,7 @@ const navLink = (active: boolean) =>
 
     {/* Its own full-width row below `lg`, so the primary links are always
         reachable on a phone; folds into the single bar at `lg` via order. */}
-    <nav aria-label={common.primaryNav} class="lg:order-2">
+    <nav aria-label={common.primaryNav} class="lg:order-2 lg:shrink-0">
       <ul class="flex flex-wrap items-center gap-1">
         {
           nav.map((entry) =>
@@ -79,7 +79,7 @@ const navLink = (active: boolean) =>
                 <details class="relative" data-nav-group>
                   <summary
                     class:list={[
-                      'inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-full px-3 text-small font-semibold transition-colors marker:content-[""] [&::-webkit-details-marker]:hidden',
+                      'inline-flex min-h-11 cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-full px-3 text-small font-semibold transition-colors marker:content-[""] [&::-webkit-details-marker]:hidden',
                       groupHolds(entry, activeNav)
                         ? 'bg-sky-ink/10 text-sky-ink'
                         : 'text-sky-ink-muted hover:bg-sky-ink/10 hover:text-sky-ink',

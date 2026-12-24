@@ -224,6 +224,25 @@ const relatedTitle = isSpecial ? special.relatedTitle : t.relatedTitle;
   </div>
 </div>
 
+{inContext.length > 0 && (
+  <section aria-labelledby="in-context-title" class="shell-wide pt-16">
+    <h2 id="in-context-title" class="text-section font-semibold">{inContextTitle}</h2>
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      {inContext.map((lesson) => (
+        <li class="h-full">
+          <a
+            href={lesson.href}
+            class="flex h-full flex-col gap-2 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2"
+          >
+            <h3 class="font-display text-xl font-semibold leading-tight">{lesson.title}</h3>
+            <p class="text-small text-muted-foreground">{lesson.summary}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
 {related.length > 0 && (
   <section aria-labelledby="related-title" class="shell-wide pt-16">
     <h2 id="related-title" class="text-section font-semibold">{relatedTitle}</h2>
@@ -252,25 +271,6 @@ const relatedTitle = isSpecial ? special.relatedTitle : t.relatedTitle;
           </li>
         );
       })}
-    </ul>
-  </section>
-)}
-
-{inContext.length > 0 && (
-  <section aria-labelledby="in-context-title" class="shell-wide pt-16">
-    <h2 id="in-context-title" class="text-section font-semibold">{inContextTitle}</h2>
-    <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      {inContext.map((lesson) => (
-        <li class="h-full">
-          <a
-            href={lesson.href}
-            class="flex h-full flex-col gap-2 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2"
-          >
-            <h3 class="font-display text-xl font-semibold leading-tight">{lesson.title}</h3>
-            <p class="text-small text-muted-foreground">{lesson.summary}</p>
-          </a>
-        </li>
-      ))}
     </ul>
   </section>
 )}

@@ -27,13 +27,14 @@ const t = SEARCH_UI[lang];
   <a
     href={catalogHref(lang)}
     data-search-open
+    aria-label={t.trigger}
     class:list={[
-      'inline-flex min-h-11 items-center gap-2 rounded-full border border-sky-ink/25 bg-sky-ink/5 px-3 text-small font-semibold text-sky-ink-muted transition-colors hover:bg-sky-ink/10 hover:text-sky-ink',
+      'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-sky-ink/25 bg-sky-ink/5 px-3 text-small font-semibold text-sky-ink-muted transition-colors hover:bg-sky-ink/10 hover:text-sky-ink',
       className,
     ]}
   >
     <span aria-hidden="true">&#9906;</span>
-    <span>{t.trigger}</span>
+    <span class="hidden xl:inline">{t.trigger}</span>
     <kbd
       aria-hidden="true"
       class="ml-1 hidden rounded border border-sky-ink/25 px-1 text-micro font-semibold xl:inline"
