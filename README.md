@@ -2,14 +2,14 @@
 
 > The sky is free for all.
 
-A free, open-source, bilingual (PT + EN) website that teaches people to identify clouds and read the sky to predict weather. No ads, no accounts, no trackers.
+A free, open-source, bilingual (PT + EN) website that teaches people to identify clouds, read the sky, and read the weather maps the sky belongs to. No ads, no accounts, no trackers.
 
-**Status:** scaffold. Content and UI are still being built.
+**Status:** the WMO catalog is complete — all ten genera, every valid genus/species pair, all nine varieties, all eleven supplementary features, all four accessory clouds and all five special clouds — alongside the optical phenomena, two teaching sections (sky-reading and map-reading) and a live-weather page.
 
 ## Where to look
 
 - **Project glossary and terminology:** [`CONTEXT.md`](./CONTEXT.md)
-- **Architecture decisions:** [`docs/adr/`](./docs/adr/) — ADRs 0001–0008 cover the two-content-type split, Astro as the framework, altitude-first navigation, content granularity, URL routing, hosting, accessibility, and the no-analytics stance.
+- **Architecture decisions:** [`docs/adr/`](./docs/adr/) — ADRs 0001–0011 cover the two-content-type split, Astro as the framework, altitude-first navigation, content granularity, URL routing, hosting, accessibility, the no-analytics stance, the weather-reading vocabulary, the two teaching collections, and the live-weather source.
 - **Agent configuration:** [`CLAUDE.md`](./CLAUDE.md) and [`docs/agents/`](./docs/agents/)
 - **Content layout:** [`src/content/README.md`](./src/content/README.md)
 
@@ -26,7 +26,15 @@ Then open http://localhost:4321 — the local server redirects to `/pt/` or `/en
 
 ## Content model (one-paragraph summary)
 
-Five Astro content collections. `clouds` and `sky-optics` are first-class with their own pages. `varieties`, `supplementary-features`, and `accessory-clouds` are shared registries referenced inline on cloud pages. Each content entry exists as two files, one per locale, paired by a `translatedSlug` field; builds fail on missing counterparts. See `src/content.config.ts` for the full schemas.
+Seven Astro content collections. `clouds` and `sky-optics` are first-class specimens with their own pages. `varieties`, `supplementary-features` and `accessory-clouds` are shared registries referenced inline on cloud pages. `sky-reading` and `map-reading` hold *lessons* rather than specimens — no genus, no layer, ordered by hand (ADR-0010). Each content entry exists as two files, one per locale, paired by a `translatedSlug` field; builds fail on missing counterparts. See `src/content.config.ts` for the full schemas.
+
+## Network requests
+
+The site makes **one** outbound request, from exactly one page.
+
+`/pt/agora/` and `/en/now/` fetch live observations from [Open-Meteo](https://open-meteo.com/) — no API key, no proxy of ours, and nothing is requested until the reader clicks. What is sent is a latitude and longitude **rounded to two decimals** (about 1 km); the chosen place is kept in `localStorage` and a visible control erases it. The page renders complete and useful with JavaScript off. See [ADR-0011](./docs/adr/0011-live-weather-open-meteo.md).
+
+No other page calls anything. There are still no analytics and no accounts (ADR-0008).
 
 ## License
 

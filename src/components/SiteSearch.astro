@@ -1,0 +1,93 @@
+---
+// Site-wide search, as a native <dialog> opened from the masthead.
+//
+// Progressive enhancement, like every other control here: with no JavaScript the
+// trigger is a plain link to the catalog, which has its own server-rendered
+// filter. With JavaScript the same element becomes the dialog trigger, the index
+// is fetched once on first open, and the results are a real listbox the arrow
+// keys walk.
+//
+// `/` and Ctrl/Cmd+K open it, because those are the two shortcuts a reader has
+// already learned elsewhere. `/` is suppressed while a field has focus so it can
+// still be typed into a search box or a textarea.
+import { catalogHref } from '../lib/paths';
+import { SEARCH_UI } from '../lib/ui';
+import { searchIndexHref } from '../lib/search';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  lang: Locale;
+  class?: string;
+}
+const { lang, class: className } = Astro.props;
+const t = SEARCH_UI[lang];
+---
+
+<div class:list={['contents', className]}>
+  <a
+    href={catalogHref(lang)}
+    data-search-open
+    aria-label={t.trigger}
+    class:list={[
+      'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-sky-ink/25 bg-sky-ink/5 px-3 text-small font-semibold text-sky-ink-muted transition-colors hover:bg-sky-ink/10 hover:text-sky-ink',
+      className,
+    ]}
+  >
+    <span aria-hidden="true">&#9906;</span>
+    <span class="hidden xl:inline">{t.trigger}</span>
+    <kbd
+      aria-hidden="true"
+      class="ml-1 hidden rounded border border-sky-ink/25 px-1 text-micro font-semibold xl:inline"
+      >/</kbd
+    >
+  </a>
+
+  <dialog
+    data-search-dialog
+    aria-label={t.dialogLabel}
+    class="m-0 w-full max-w-xl rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-elev2 backdrop:bg-black/40 sm:mx-auto sm:mt-[12vh]"
+  >
+    <form method="dialog" class="flex flex-col">
+      <div class="flex items-center gap-2 border-b border-border p-3">
+        <label for="site-search-input" class="sr-only">{t.inputLabel}</label>
+        <input
+          id="site-search-input"
+          data-search-input
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={t.placeholder}
+          aria-controls="site-search-results"
+          aria-describedby="site-search-status"
+          class="min-h-11 flex-1 rounded-xl bg-transparent px-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+        />
+        <button
+          type="submit"
+          class="inline-flex min-h-11 items-center rounded-full px-3 text-small font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >{t.close}</button
+        >
+      </div>
+
+      <p id="site-search-status" data-search-status role="status" class="px-5 py-3 text-small text-muted-foreground">
+        {t.hint}
+      </p>
+
+      <ul
+        id="site-search-results"
+        data-search-results
+        role="listbox"
+        aria-label={t.resultsLabel}
+        class="max-h-[50vh] overflow-y-auto px-1.5 pb-2"
+      >
+      </ul>
+    </form>
+  </dialog>
+</div>
+
+<script define:vars={{ indexHref: searchIndexHref(lang), strings: SEARCH_UI[lang] }}>
+  window.__skySearch = { indexHref, strings };
+</script>
+<script>
+  import { initSiteSearch } from '../scripts/site-search';
+  initSiteSearch();
+</script>

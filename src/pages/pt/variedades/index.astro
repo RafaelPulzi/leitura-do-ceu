@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import VarietiesBrowse from '../../../components/VarietiesBrowse.astro';
+import { VARIETY_UI } from '../../../lib/varieties';
+
+const lang = 'pt' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${VARIETY_UI.pt.heading} — Leitura do céu`}
+  description={VARIETY_UI.pt.lede}
+  ptHref="/pt/variedades/"
+  enHref="/en/varieties/"
+  activeNav="varieties"
+>
+  <VarietiesBrowse locale={lang} />
+</BaseLayout>

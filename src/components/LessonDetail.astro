@@ -1,0 +1,193 @@
+---
+// A single lesson's page, for either teaching section (ADR-0010).
+//
+// The chrome a lesson needs that a specimen does not: the forecast horizon it
+// serves, links into the catalog for every cloud it names, and previous / next
+// in the section's reading order — because a sequence is meant to be walked, not
+// sampled. The catalog links are derived from `relatedClouds`, so the reference
+// is authored once in the frontmatter and never duplicated in prose.
+import { getCollection, getEntry, render } from 'astro:content';
+import SkyCanvas from './SkyCanvas.astro';
+import {
+  buildLessonModel,
+  KIND_LABELS,
+  KIND_ORDER,
+  MAPS_SEGMENT,
+  MAPS_UI,
+  neighbours,
+  READING_SEGMENT,
+  READING_UI,
+  SURFACE_LABELS,
+  SURFACE_ORDER,
+  type GroupStrings,
+  type LessonData,
+  type LessonEntry,
+} from '../lib/reading';
+import { CLOUDS_SEGMENT } from '../lib/catalog/labels';
+import { OPTICS_SEGMENT } from '../lib/optics';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  locale: Locale;
+  section: 'sky' | 'map';
+  entry: LessonEntry<LessonData & Record<string, unknown>>;
+}
+const { locale, section, entry } = Astro.props;
+
+const isSky = section === 'sky';
+const t = isSky ? READING_UI[locale] : MAPS_UI[locale];
+const segment = (isSky ? READING_SEGMENT : MAPS_SEGMENT)[locale];
+const axis = isSky ? 'kind' : 'surface';
+const order = isSky ? KIND_ORDER : SURFACE_ORDER;
+// One record keyed by string: the two sections label different axes, and the
+// browse only ever looks up the key it was given.
+const groupLabels: Record<string, GroupStrings> = isSky
+  ? KIND_LABELS[locale]
+  : SURFACE_LABELS[locale];
+
+const data = entry.data;
+const groupKey = String(data[axis]);
+const group = groupLabels[groupKey];
+
+const { Content } = await render(entry as Parameters<typeof render>[0]);
+
+// Resolve the catalog references to title + href. A reference that no longer
+// exists is dropped rather than rendered as a dead link.
+async function resolveRefs(
+  refs: { id: string }[] | undefined,
+  collection: 'clouds' | 'skyOptics',
+  seg: string,
+): Promise<{ title: string; href: string }[]> {
+  if (!refs?.length) return [];
+  const out: { title: string; href: string }[] = [];
+  for (const ref of refs) {
+    const target = await getEntry(collection, ref.id);
+    if (!target) continue;
+    const d = target.data as { title: string; slug: string };
+    out.push({ title: d.title, href: `/${locale}/${seg}/${d.slug}/` });
+  }
+  return out;
+}
+
+const clouds = await resolveRefs(data.relatedClouds, 'clouds', CLOUDS_SEGMENT[locale]);
+const optics = await resolveRefs(data.relatedOptics, 'skyOptics', OPTICS_SEGMENT[locale]);
+
+const all = (await getCollection(isSky ? 'skyReading' : 'mapReading')) as unknown as LessonEntry<
+  LessonData & Record<string, unknown>
+>[];
+const model = buildLessonModel(all, locale, axis, order as readonly string[]);
+const { prev, next } = neighbours(model, entry.id);
+
+const siblings = (model.find((g) => g.key === groupKey)?.lessons ?? []).filter(
+  (e) => e.id !== entry.id,
+);
+const lessonHref = (e: LessonEntry<LessonData & Record<string, unknown>>) =>
+  `/${locale}/${segment}/${e.data.slug}/`;
+---
+
+<section class="sky-hero pb-12 pt-8 md:pb-16 md:pt-12">
+  <SkyCanvas />
+  <div class="sky-hero__grain" aria-hidden="true"></div>
+  <div class="sky-hero__body shell-wide">
+    <a
+      href={`/${locale}/${segment}/`}
+      class="inline-flex min-h-11 items-center gap-2 text-small font-semibold text-sky-ink-muted transition-colors hover:text-sky-ink"
+    >
+      <span aria-hidden="true">&larr;</span>
+      {t.back}
+    </a>
+    <p class="eyebrow mt-4 text-sky-ink-muted">{group?.label}</p>
+    <h1 class="mt-2 text-title font-semibold text-balance text-sky-ink">{data.title}</h1>
+    <p class="mt-3 max-w-prose text-lede text-sky-ink">{data.summary}</p>
+  </div>
+</section>
+
+<div class="shell-wide grid gap-10 pt-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-14">
+  <div class="prose max-w-prose">
+    <Content />
+  </div>
+
+  <aside class="flex flex-col gap-6" aria-label={t.relatedCloudsLabel}>
+    {data.horizon && (
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+        <p class="eyebrow text-muted-foreground">{t.horizonLabel}</p>
+        <p class="mt-2 font-display text-xl font-semibold text-card-foreground">{data.horizon}</p>
+      </div>
+    )}
+
+    {clouds.length > 0 && (
+      <nav class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+        <p class="eyebrow text-muted-foreground">{t.relatedCloudsLabel}</p>
+        <ul class="mt-3 flex flex-col gap-1">
+          {clouds.map((c) => (
+            <li>
+              <a
+                href={c.href}
+                class="flex min-h-11 items-center rounded-xl px-2 text-small font-semibold text-card-foreground transition-colors hover:bg-muted"
+              >
+                {c.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {optics.length > 0 && (
+      <nav class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+        <p class="eyebrow text-muted-foreground">{t.relatedOpticsLabel}</p>
+        <ul class="mt-3 flex flex-col gap-1">
+          {optics.map((o) => (
+            <li>
+              <a
+                href={o.href}
+                class="flex min-h-11 items-center rounded-xl px-2 text-small font-semibold text-card-foreground transition-colors hover:bg-muted"
+              >
+                {o.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </aside>
+</div>
+
+{(prev || next) && (
+  <nav class="shell-wide pt-14" aria-label={`${t.prevLabel} / ${t.nextLabel}`}>
+    <ul class="grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
+      {prev && (
+        <li>
+          <a href={lessonHref(prev)} class="flex min-h-11 flex-col gap-1 rounded-2xl border border-border bg-card p-4 transition-shadow hover:shadow-elev1">
+            <span class="eyebrow text-muted-foreground">&larr; {t.prevLabel}</span>
+            <span class="font-display text-lg font-semibold">{prev.data.title}</span>
+          </a>
+        </li>
+      )}
+      {next && (
+        <li class="sm:col-start-2">
+          <a href={lessonHref(next)} class="flex min-h-11 flex-col gap-1 rounded-2xl border border-border bg-card p-4 text-right transition-shadow hover:shadow-elev1">
+            <span class="eyebrow text-muted-foreground">{t.nextLabel} &rarr;</span>
+            <span class="font-display text-lg font-semibold">{next.data.title}</span>
+          </a>
+        </li>
+      )}
+    </ul>
+  </nav>
+)}
+
+{siblings.length > 0 && (
+  <section aria-labelledby="lesson-related" class="shell-wide pb-24 pt-16">
+    <h2 id="lesson-related" class="text-section font-semibold">{t.relatedTitle}</h2>
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      {siblings.map((e) => (
+        <li class="h-full">
+          <a href={lessonHref(e)} class="flex h-full flex-col gap-2 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2">
+            <h3 class="font-display text-xl font-semibold leading-tight">{e.data.title}</h3>
+            <p class="text-small text-muted-foreground">{e.data.summary}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CloudDetail from '../../../components/CloudDetail.astro';
+import { BRAND } from '../../../lib/ui';
+
+export async function getStaticPaths() {
+  const clouds = await getCollection('clouds');
+  return clouds
+    .filter((e) => e.id.startsWith('pt/'))
+    .map((e) => ({ params: { slug: e.data.slug }, props: { entry: e } }));
+}
+
+const lang = 'pt' as const;
+const { entry } = Astro.props;
+const ptHref = `/pt/nuvens/${entry.data.slug}/`;
+const enHref = `/en/clouds/${entry.data.translatedSlug}/`;
+// A special cloud belongs to the Special-clouds section — highlight it there.
+const activeNav = entry.data.specialKind ? 'special' : 'catalog';
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${entry.data.title} — ${BRAND.pt.name}`}
+  description={entry.data.summary}
+  ptHref={ptHref}
+  enHref={enHref}
+  activeNav={activeNav}
+>
+  <CloudDetail locale={lang} entry={entry} />
+</BaseLayout>

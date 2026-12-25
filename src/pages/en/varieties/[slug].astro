@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import VarietyDetail from '../../../components/VarietyDetail.astro';
+
+export async function getStaticPaths() {
+  const varieties = await getCollection('varieties');
+  return varieties
+    .filter((e) => e.id.startsWith('en/'))
+    .map((e) => ({ params: { slug: e.data.slug }, props: { entry: e } }));
+}
+
+const lang = 'en' as const;
+const { entry } = Astro.props;
+const ptHref = `/pt/variedades/${entry.data.translatedSlug}/`;
+const enHref = `/en/varieties/${entry.data.slug}/`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${entry.data.title} — Sky-reading`}
+  description={entry.data.description}
+  ptHref={ptHref}
+  enHref={enHref}
+  activeNav="varieties"
+>
+  <VarietyDetail locale={lang} entry={entry} />
+</BaseLayout>

@@ -1,0 +1,87 @@
+---
+// The site shell: document head, self-hosted fonts, the themed design system,
+// the pre-paint sky bootstrap, and the shared chrome (skip link, masthead,
+// <main>, footer). Pages render their own content into the default slot.
+//
+// No analytics and no third-party scripts (ADR-0008 + the account-free scope):
+// the enter.pro analytics bootstrap and Supabase from the source front are
+// deliberately not ported.
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/cabin';
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { COMMON } from '../lib/ui';
+import type { NavKey } from '../lib/nav';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  /** Counterpart URLs for the language switcher. */
+  ptHref: string;
+  enHref: string;
+  activeNav?: NavKey;
+}
+const { lang, title, description, ptHref, enHref, activeNav } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} data-sky="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" hreflang={lang === 'pt' ? 'en' : 'pt'} href={lang === 'pt' ? enHref : ptHref} />
+    {/* Pre-paint: set the sky phase before first paint so there's no flash of
+        the wrong palette. Mirrors the minimum of lib/sky.ts; the module script
+        below takes over the live behaviour. */}
+    <script is:inline>
+      (function () {
+        try {
+          var mode = 'auto';
+          try {
+            var stored = window.localStorage.getItem('leitura-do-ceu.sky-mode');
+            if (stored === 'auto' || stored === 'light' || stored === 'dark') mode = stored;
+          } catch (e) {}
+          var phase;
+          if (mode === 'light') phase = 'day';
+          else if (mode === 'dark') phase = 'night';
+          else {
+            var h = new Date().getHours();
+            var dark =
+              typeof window.matchMedia === 'function' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (h >= 5 && h < 6) phase = dark ? 'night' : 'dawn';
+            else if (h >= 19 && h < 20) phase = dark ? 'night' : 'dusk';
+            else if (h >= 5 && h < 8) phase = 'dawn';
+            else if (h >= 8 && h < 17) phase = 'day';
+            else if (h >= 17 && h < 20) phase = 'dusk';
+            else phase = 'night';
+          }
+          document.documentElement.setAttribute('data-sky', phase);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-primary focus:px-5 focus:font-semibold focus:text-primary-foreground focus:shadow-elev2"
+    >
+      {COMMON[lang].skipToContent}
+    </a>
+    <SiteHeader lang={lang} ptHref={ptHref} enHref={enHref} activeNav={activeNav} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter lang={lang} />
+
+    <script>
+      import { initSkyControl } from '../scripts/sky-control';
+      initSkyControl();
+    </script>
+  </body>
+</html>

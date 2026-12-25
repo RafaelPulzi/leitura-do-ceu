@@ -1,0 +1,307 @@
+---
+// The entire catalog-browse body for one locale: the sky header with layer jump
+// links, the cross-cutting filter toolbar, the serialised model, the four
+// altitude-layer sections (primary genus groups + "also appears in" visitors),
+// the empty-layer notes, and the no-match panel. Both locale pages are thin
+// consumers that build the model and render this — the browse logic lives here
+// once (spec: "Astro pages are thin consumers").
+//
+// Re-skinned onto the ported sky design system. The DOM contract the client
+// enhancement (`filter-ui.ts`) depends on is unchanged: #catalog-model,
+// #catalog-search, #catalog-weather, #catalog-results, #catalog-empty,
+// #catalog-reset, [data-layer], [data-genus-key], [data-visitors], li[data-key].
+import type { ImageMetadata } from 'astro';
+import SkyCanvas from './SkyCanvas.astro';
+import { isLayerEmpty, weatherThemeOptions, type CatalogModel } from '../lib/catalog/catalog';
+import { catalogKey } from '../lib/catalog/keys';
+import type { Locale } from '../lib/catalog/fixtures';
+import {
+  ALSO_APPEARS_HEADING,
+  CATALOG_INTRO,
+  CLOUDS_SEGMENT,
+  EMPTY_LAYER_NOTE,
+  FILTER_STRINGS,
+  LAYER_STRINGS,
+  NO_MATCH_STRINGS,
+  WEATHER_THEME_LABELS,
+  alsoAppearsInNote,
+  latinName,
+  visitingFromLabel,
+} from '../lib/catalog/labels';
+
+interface Props {
+  locale: Locale;
+  model: CatalogModel;
+}
+
+const { locale, model } = Astro.props;
+const segment = CLOUDS_SEGMENT[locale];
+const intro = CATALOG_INTRO[locale];
+const filter = FILTER_STRINGS[locale];
+const noMatch = NO_MATCH_STRINGS[locale];
+const weatherThemes = weatherThemeOptions(model);
+const themeLabels = WEATHER_THEME_LABELS[locale];
+
+// Shared chip classes for the weather-theme filter (mirrors the segmented
+// controls): a real radio covers the label, so the global focus ring lands on
+// the chip edge and arrow-key navigation comes from the platform.
+const chipClass =
+  'relative inline-flex min-h-11 cursor-pointer select-none items-center rounded-full border border-input bg-card px-4 text-small font-semibold text-foreground transition-colors hover:bg-muted [&:has(:checked)]:border-transparent [&:has(:checked)]:bg-primary [&:has(:checked)]:text-primary-foreground [&:has(:checked)]:shadow-elev1';
+const chipInputClass =
+  'absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-full opacity-0';
+
+// Serialise the model so the client enhancement runs the SAME pure
+// `filterCatalog` over it (ADR-0006: static output, no search service). Escape
+// `<`, `>` and `&` so a value with a literal `</script>` can't break out.
+const modelJson = JSON.stringify(model)
+  .replace(/</g, '\\u003c')
+  .replace(/>/g, '\\u003e')
+  .replace(/&/g, '\\u0026');
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/clouds/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+function resolvePhoto(id: string, src: string): string | undefined {
+  const dir = id.split('/').slice(0, -1).join('/');
+  const file = src.replace(/^\.\//, '');
+  return images[`/src/content/clouds/${dir}/${file}`]?.default.src;
+}
+
+const cardClass =
+  'group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2';
+const gridClass = 'mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3';
+---
+
+{/* ---- Sky header with layer jump links ----------------------------------- */}
+<section aria-labelledby="catalog-title" class="sky-hero pb-12 pt-10 md:pb-16 md:pt-14">
+  <SkyCanvas />
+  <div class="sky-hero__grain" aria-hidden="true"></div>
+
+  <div class="sky-hero__body shell-wide">
+    <h1 id="catalog-title" class="text-title font-semibold text-balance text-sky-ink">{intro.heading}</h1>
+    <p class="mt-4 max-w-prose text-lede text-sky-ink">{intro.lede}</p>
+
+    <nav aria-label={LAYER_STRINGS[locale].high.label} class="mt-7">
+      <ul class="flex flex-wrap gap-2">
+        {
+          model.map((layerModel) => (
+            <li>
+              <a
+                href={`#${LAYER_STRINGS[locale][layerModel.layer].anchor}`}
+                class="inline-flex min-h-11 items-center rounded-full border border-sky-ink/25 px-4 text-small font-semibold text-sky-ink transition-colors hover:bg-sky-ink/10"
+              >
+                {LAYER_STRINGS[locale][layerModel.layer].label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<div class="shell-wide pb-24">
+  {/* ---- Filter toolbar. No-JS: the full catalog below still renders. ------ */}
+  <form
+    role="search"
+    aria-label={filter.toolbarLabel}
+    class="z-30 -mx-5 border-b border-border bg-background px-5 py-3 md:-mx-10 md:px-10 lg:sticky lg:top-header"
+  >
+    <div class="flex flex-wrap items-end gap-x-5 gap-y-3">
+      <div class="w-full shrink-0 sm:w-[21rem]">
+        <label for="catalog-search" class="eyebrow text-muted-foreground">{filter.searchLabel}</label>
+        <input
+          type="search"
+          id="catalog-search"
+          name="q"
+          autocomplete="off"
+          placeholder={filter.searchPlaceholder}
+          class="mt-1.5 h-11 w-full rounded-full border border-input bg-card px-4 text-body text-foreground placeholder:text-muted-foreground"
+        />
+      </div>
+
+      {
+        weatherThemes.length > 0 && (
+          <div class="w-full">
+            <p id="weather-filter-label" class="eyebrow text-muted-foreground">{filter.weatherLabel}</p>
+            <div
+              id="catalog-weather"
+              role="radiogroup"
+              aria-labelledby="weather-filter-label"
+              class="mt-1.5 flex flex-wrap gap-2"
+            >
+              <label class={chipClass}>
+                <input type="radio" name="weather-filter" value="" checked class={chipInputClass} />
+                <span>{filter.weatherAll}</span>
+              </label>
+              {weatherThemes.map((theme) => (
+                <label class={chipClass}>
+                  <input type="radio" name="weather-filter" value={theme} class={chipInputClass} />
+                  <span>{themeLabels[theme]}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      <p
+        id="catalog-results"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        class="ml-auto whitespace-nowrap pb-2.5 text-small font-semibold tabular-nums text-foreground"
+      ></p>
+    </div>
+  </form>
+
+  {/* No-match empty state (ticket #6). Hidden with no JS. */}
+  <div
+    id="catalog-empty"
+    hidden
+    class="mt-12 flex flex-col items-center rounded-2xl border border-dashed border-input bg-card px-6 py-12 text-center shadow-elev1 sm:px-10 [&[hidden]]:hidden"
+  >
+    <h2 class="text-section font-semibold text-card-foreground">{noMatch.message}</h2>
+    <p class="mt-2 max-w-prose text-muted-foreground">{noMatch.hint}</p>
+    <button
+      type="button"
+      id="catalog-reset"
+      class="mt-7 inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-small font-semibold text-primary-foreground shadow-elev1 transition-colors hover:bg-primary/90"
+    >
+      {noMatch.reset}
+    </button>
+  </div>
+
+  <script type="application/json" id="catalog-model" set:html={modelJson} is:inline />
+
+  {
+    model.map((layerModel) => {
+      const { layer, groups, alsoAppearsIn } = layerModel;
+      const strings = LAYER_STRINGS[locale][layer];
+      const headingId = `h-${strings.anchor}`;
+      return (
+        <section id={strings.anchor} data-layer={layer} aria-labelledby={headingId} class="pt-14 md:pt-20">
+          <header class="border-t border-border pt-8">
+            <p class="eyebrow text-muted-foreground">{LAYER_STRINGS[locale][layer].label}</p>
+            <h2 id={headingId} class="mt-2 text-title font-semibold">{strings.label}</h2>
+            <p class="mt-3 max-w-prose text-lede text-muted-foreground">{strings.description}</p>
+          </header>
+
+          {isLayerEmpty(layerModel) && (
+            <div class="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-input bg-card px-6 py-12 text-center shadow-elev1 sm:px-10">
+              <p class="max-w-prose text-muted-foreground">{EMPTY_LAYER_NOTE[locale]}</p>
+            </div>
+          )}
+
+          {groups.map((group) => (
+            <div class="mt-12" data-genus-key={catalogKey(layer, 'primary', group.genus)}>
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 class="latin text-section">{latinName(group.genus)}</h3>
+              </div>
+              <ul class={gridClass}>
+                {group.clouds.map((cloud) => {
+                  const photoUrl = resolvePhoto(cloud.id, cloud.photo.src);
+                  return (
+                    <li data-key={catalogKey(layer, 'primary', cloud.id)} class="h-full">
+                      <a href={`/${locale}/${segment}/${cloud.slug}/`} class={cardClass}>
+                        {photoUrl && (
+                          <figure class="m-0 aspect-[4/3] overflow-hidden bg-muted">
+                            <img
+                              src={photoUrl}
+                              alt={cloud.photo.alt}
+                              loading="lazy"
+                              decoding="async"
+                              width={1200}
+                              height={900}
+                              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                            />
+                          </figure>
+                        )}
+                        <div class="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+                          <h4 class="font-display text-xl font-semibold leading-tight">{cloud.title}</h4>
+                          <p class="latin text-small text-muted-foreground">{latinName(cloud.genus, cloud.species)}</p>
+                          {cloud.weatherTheme && (
+                            <p>
+                              <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-micro font-semibold text-secondary-foreground">
+                                {themeLabels[cloud.weatherTheme]}
+                              </span>
+                            </p>
+                          )}
+                          {cloud.weatherReading && (
+                            <p class="line-clamp-2 text-small text-muted-foreground">{cloud.weatherReading}</p>
+                          )}
+                          {cloud.alsoAppearsIn && (
+                            <p class="mt-auto pt-3">
+                              <span class="inline-flex items-center rounded-full border border-input px-2.5 py-0.5 text-micro font-semibold text-muted-foreground">
+                                {alsoAppearsInNote(locale, cloud.alsoAppearsIn)}
+                              </span>
+                            </p>
+                          )}
+                        </div>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+
+          {alsoAppearsIn.length > 0 && (
+            <section data-visitors={layer} aria-labelledby={`v-${strings.anchor}`} class="mt-12">
+              <h3 id={`v-${strings.anchor}`} class="text-section font-semibold">{ALSO_APPEARS_HEADING[locale]}</h3>
+              {alsoAppearsIn.map((group) => (
+                <div class="mt-8" data-genus-key={catalogKey(layer, 'visitor', group.genus)}>
+                  <h4 class="latin text-section">{latinName(group.genus)}</h4>
+                  <ul class={gridClass}>
+                    {group.clouds.map((cloud) => {
+                      const photoUrl = resolvePhoto(cloud.id, cloud.photo.src);
+                      return (
+                        <li data-key={catalogKey(layer, 'visitor', cloud.id)} class="h-full">
+                          <a href={`/${locale}/${segment}/${cloud.slug}/`} class={cardClass}>
+                            {photoUrl && (
+                              <figure class="m-0 aspect-[4/3] overflow-hidden bg-muted">
+                                <img
+                                  src={photoUrl}
+                                  alt={cloud.photo.alt}
+                                  loading="lazy"
+                                  decoding="async"
+                                  width={1200}
+                                  height={900}
+                                  class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                                />
+                              </figure>
+                            )}
+                            <div class="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+                              <h4 class="font-display text-xl font-semibold leading-tight">{cloud.title}</h4>
+                              <p class="latin text-small text-muted-foreground">{latinName(cloud.genus, cloud.species)}</p>
+                              <p class="mt-auto pt-3">
+                                <span class="inline-flex items-center rounded-full border border-input px-2.5 py-0.5 text-micro font-semibold text-muted-foreground">
+                                  {visitingFromLabel(locale, cloud.layer)}
+                                </span>
+                              </p>
+                            </div>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          )}
+        </section>
+      );
+    })
+  }
+</div>
+
+<script>
+  import { initCatalogFilter } from '../lib/catalog/filter-ui';
+  import type { Locale } from '../lib/catalog/fixtures';
+  // One shared script for both locales: the model's locale is the document's
+  // language (set by BaseLayout as <html lang>). filter-ui only uses it for the
+  // localised result-count announcement.
+  const lang = (document.documentElement.lang === 'pt' ? 'pt' : 'en') as Locale;
+  initCatalogFilter(lang);
+</script>

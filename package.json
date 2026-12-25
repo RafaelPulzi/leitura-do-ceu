@@ -9,6 +9,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "astro check && vitest run && astro build",
     "astro": "astro"
   },
   "dependencies": {
@@ -17,7 +20,15 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@cloudflare/workers-types": "^4.20250109.0",
-    "typescript": "^5.7.2"
+    "@fontsource-variable/cabin": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "autoprefixer": "^10.6.1",
+    "postcss": "^8.5.31",
+    "tailwindcss": "^3.4.19",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^5.7.2",
+    "vitest": "^5.0.5"
   },
   "allowScripts": {
     "esbuild@0.27.7": true,

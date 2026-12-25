@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FeatureDetail from '../../../components/FeatureDetail.astro';
+
+export async function getStaticPaths() {
+  const features = await getCollection('supplementaryFeatures');
+  return features
+    .filter((e) => e.id.startsWith('en/'))
+    .map((e) => ({ params: { slug: e.data.slug }, props: { entry: e } }));
+}
+
+const lang = 'en' as const;
+const { entry } = Astro.props;
+const ptHref = `/pt/caracteristicas/${entry.data.translatedSlug}/`;
+const enHref = `/en/features/${entry.data.slug}/`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${entry.data.title} — Sky-reading`}
+  description={entry.data.description}
+  ptHref={ptHref}
+  enHref={enHref}
+  activeNav="features"
+>
+  <FeatureDetail locale={lang} entry={entry} />
+</BaseLayout>

@@ -1,0 +1,78 @@
+---
+// The footer repeats the four layers on purpose: the altitude model is the one
+// idea a visitor needs to carry from any page to any other.
+//
+// The section list is flattened from `lib/nav.ts` rather than hand-written, so
+// a section added to the masthead can never be missing down here. The guided
+// path is appended separately because it is a one-off track, not a section.
+import { BRAND, FOOTER } from '../lib/ui';
+import { GUIDED_UI } from '../lib/guided';
+import { isGroup, primaryNav } from '../lib/nav';
+import { LAYER_ORDER } from '../lib/catalog/catalog';
+import { LAYER_STRINGS } from '../lib/catalog/labels';
+import { layerAnchorHref } from '../lib/paths';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const brand = BRAND[lang];
+const footer = FOOTER[lang];
+
+const sections = [
+  ...primaryNav(lang).flatMap((entry) => (isGroup(entry) ? entry.items : [entry])),
+  {
+    key: 'guide' as const,
+    label: GUIDED_UI[lang].navLabel,
+    href: `/${lang}/${GUIDED_UI[lang].segment}/`,
+  },
+];
+---
+
+<footer class="mt-24 border-t border-border bg-card">
+  <div
+    class="shell-wide grid gap-10 py-14 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]"
+  >
+    <div class="max-w-prose">
+      <p class="font-display text-section font-semibold text-foreground">{brand.name}</p>
+      <p class="mt-2 text-small text-muted-foreground">{footer.note}</p>
+    </div>
+
+    <nav aria-label={footer.sections}>
+      <h2 class="eyebrow text-muted-foreground">{footer.sections}</h2>
+      <ul class="mt-4 flex flex-col gap-2 text-small">
+        {
+          sections.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="inline-flex min-h-11 items-center font-semibold text-foreground hover:text-primary"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav aria-label={footer.layers}>
+      <h2 class="eyebrow text-muted-foreground">{footer.layers}</h2>
+      <ul class="mt-4 flex flex-col gap-2 text-small">
+        {
+          LAYER_ORDER.map((layer) => (
+            <li>
+              <a
+                href={layerAnchorHref(lang, layer)}
+                class="inline-flex min-h-11 items-center gap-2 font-semibold text-foreground hover:text-primary"
+              >
+                {LAYER_STRINGS[lang][layer].label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>

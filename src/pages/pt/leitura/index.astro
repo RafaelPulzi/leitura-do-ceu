@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LessonBrowse from '../../../components/LessonBrowse.astro';
+import { READING_UI } from '../../../lib/reading';
+
+const lang = 'pt' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${READING_UI.pt.heading} — Leitura do céu`}
+  description={READING_UI.pt.lede}
+  ptHref="/pt/leitura/"
+  enHref="/en/reading/"
+  activeNav="reading"
+>
+  <LessonBrowse locale={lang} section="sky" />
+</BaseLayout>

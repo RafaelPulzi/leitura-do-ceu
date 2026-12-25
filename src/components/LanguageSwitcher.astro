@@ -1,0 +1,50 @@
+---
+// Two languages with their own canonical URLs (`/pt/nuvens/` ↔ `/en/clouds/`),
+// so a segmented pair of real links beats a <select> on every axis: one tap, a
+// visible target URL, and a proper `hreflang` for crawlers. Sits on the sky, so
+// it takes its colours from the sky ink.
+import { COMMON } from '../lib/ui';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  lang: Locale;
+  ptHref: string;
+  enHref: string;
+  class?: string;
+}
+const { lang, ptHref, enHref, class: className } = Astro.props;
+const options = [
+  { value: 'pt' as const, label: 'Português', href: ptHref },
+  { value: 'en' as const, label: 'English', href: enHref },
+];
+---
+
+<nav aria-label={COMMON[lang].language} class:list={[className]}>
+  <ul class="segment-group border-sky-ink/25">
+    {
+      options.map((option) => {
+        const active = option.value === lang;
+        return (
+          <li>
+            <a
+              href={option.href}
+              hreflang={option.value}
+              aria-label={option.label}
+              title={option.label}
+              aria-current={active ? 'true' : undefined}
+              class:list={[
+                'segment',
+                active
+                  ? 'bg-sky-ink text-sky-ground'
+                  : 'text-sky-ink hover:bg-sky-ink/10',
+              ]}
+            >
+              <span class="hidden sm:inline" aria-hidden="true">{option.label}</span>
+              <span class="sm:hidden" aria-hidden="true">{option.value.toUpperCase()}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

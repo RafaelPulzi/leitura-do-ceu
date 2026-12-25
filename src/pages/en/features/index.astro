@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FeaturesBrowse from '../../../components/FeaturesBrowse.astro';
+import { FEATURE_UI } from '../../../lib/features';
+
+const lang = 'en' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${FEATURE_UI.en.heading} — Sky-reading`}
+  description={FEATURE_UI.en.lede}
+  ptHref="/pt/caracteristicas/"
+  enHref="/en/features/"
+  activeNav="features"
+>
+  <FeaturesBrowse locale={lang} />
+</BaseLayout>

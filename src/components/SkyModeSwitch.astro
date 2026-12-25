@@ -1,0 +1,47 @@
+---
+// Auto / Light / Dark — the override for the automatic sky. Real radio inputs
+// sit under each chip, so arrow-key navigation and one-tab-stop-per-group come
+// free from the platform, and the global focus ring lands on the chip edge.
+//
+// Server-rendered with `auto` checked; the sky controller corrects the checked
+// chip from localStorage on load (progressive enhancement — with no JS the
+// control is inert but the day sky still renders).
+import { SKY } from '../lib/ui';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  lang: Locale;
+  /** Distinct radio-group name per mount. */
+  name: string;
+  class?: string;
+}
+const { lang, name, class: className } = Astro.props;
+const sky = SKY[lang];
+const options = [
+  { value: 'auto', label: sky.modeAuto },
+  { value: 'light', label: sky.modeLight },
+  { value: 'dark', label: sky.modeDark },
+] as const;
+---
+
+<div
+  role="radiogroup"
+  aria-label={sky.controlLabel}
+  class:list={['segment-group w-fit border-border bg-card shadow-elev1', className]}
+>
+  {
+    options.map((option) => (
+      <label class="segment relative cursor-pointer border-transparent text-foreground hover:bg-muted [&:has(:checked)]:border-transparent [&:has(:checked)]:bg-primary [&:has(:checked)]:text-primary-foreground [&:has(:checked)]:shadow-elev1">
+        <input
+          type="radio"
+          data-sky-mode
+          name={name}
+          value={option.value}
+          checked={option.value === 'auto'}
+          class="absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-full opacity-0"
+        />
+        <span class="whitespace-nowrap">{option.label}</span>
+      </label>
+    ))
+  }
+</div>

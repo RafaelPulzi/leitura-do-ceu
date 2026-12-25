@@ -1,0 +1,121 @@
+---
+// A single variety's page: a sky header with the name and short description, a
+// lead photo with attribution, the genera it appears in, the article body, and
+// the other varieties.
+import type { ImageMetadata } from 'astro';
+import { getCollection, render } from 'astro:content';
+import SkyCanvas from './SkyCanvas.astro';
+import { latinName } from '../lib/catalog/labels';
+import { varietiesHref } from '../lib/paths';
+import { VARIETIES_SEGMENT, VARIETY_UI, type VarietyEntry } from '../lib/varieties';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  locale: Locale;
+  entry: VarietyEntry;
+}
+const { locale, entry } = Astro.props;
+const t = VARIETY_UI[locale];
+const data = entry.data;
+const segment = VARIETIES_SEGMENT[locale];
+
+const { Content } = await render(entry as Parameters<typeof render>[0]);
+
+const appliesTo = data.appliesTo.map((g) => latinName(g)).join(', ');
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/varieties/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+function resolvePhoto(id: string, src: string): string | undefined {
+  const dir = id.split('/').slice(0, -1).join('/');
+  const file = src.replace(/^\.\//, '');
+  return images[`/src/content/varieties/${dir}/${file}`]?.default.src;
+}
+
+const photo = data.photos?.[0];
+const photoUrl = photo ? resolvePhoto(entry.id, photo.src) : undefined;
+
+const all = (await getCollection('varieties')) as unknown as VarietyEntry[];
+const related = all
+  .filter((e) => e.id.startsWith(`${locale}/`) && e.id !== entry.id)
+  .sort((a, b) => a.data.title.localeCompare(b.data.title))
+  .slice(0, 6);
+---
+
+<section class="sky-hero pb-12 pt-8 md:pb-16 md:pt-12">
+  <SkyCanvas />
+  <div class="sky-hero__grain" aria-hidden="true"></div>
+  <div class="sky-hero__body shell-wide">
+    <a href={varietiesHref(locale)} class="inline-flex min-h-11 items-center gap-2 text-small font-semibold text-sky-ink-muted transition-colors hover:text-sky-ink">
+      <span aria-hidden="true">&larr;</span>
+      {t.back}
+    </a>
+    <h1 class="latin mt-3 text-title font-semibold text-sky-ink">{data.title}</h1>
+    <p class="mt-3 max-w-prose text-lede text-sky-ink">{data.description}</p>
+  </div>
+</section>
+
+<div class="shell-wide grid gap-10 pb-6 pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+  {photoUrl ? (
+    <figure class="m-0 overflow-hidden rounded-2xl border border-border bg-card shadow-elev2">
+      <img src={photoUrl} alt={photo?.alt || t.photoAlt(data.title)} width={1200} height={900} class="aspect-[4/3] w-full object-cover" />
+      {(photo?.caption || photo?.author) && (
+        <figcaption class="flex flex-col gap-1 p-4 text-small text-muted-foreground">
+          {photo?.caption && <span>{photo.caption}</span>}
+          {photo?.author && (
+            <span class="text-micro">
+              {photo.author}
+              {photo.licenseSpdx && <> · {photo.licenseSpdx}</>}
+              {photo.sourceUrl && (
+                <>
+                  {' · '}
+                  <a href={photo.sourceUrl} class="underline hover:text-foreground" rel="nofollow noopener" target="_blank">Wikimedia Commons</a>
+                </>
+              )}
+            </span>
+          )}
+        </figcaption>
+      )}
+    </figure>
+  ) : (
+    <div></div>
+  )}
+
+  <div class="flex flex-col gap-7">
+    <div>
+      <p class="eyebrow text-muted-foreground">{t.appliesToLabel}</p>
+      <p class="latin mt-1.5 text-body text-foreground">{appliesTo}</p>
+    </div>
+    <div class="prose max-w-prose">
+      <Content />
+    </div>
+  </div>
+</div>
+
+{related.length > 0 && (
+  <section aria-labelledby="varieties-related" class="shell-wide pt-16">
+    <h2 id="varieties-related" class="text-section font-semibold">{t.relatedTitle}</h2>
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      {related.map((e) => {
+        const rp = e.data.photos?.[0];
+        const rPhoto = rp ? resolvePhoto(e.id, rp.src) : undefined;
+        return (
+          <li class="h-full">
+            <a href={`/${locale}/${segment}/${e.data.slug}/`} class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2">
+              {rPhoto && (
+                <figure class="m-0 aspect-[4/3] overflow-hidden bg-muted">
+                  <img src={rPhoto} alt={rp?.alt} loading="lazy" decoding="async" width={1200} height={900} class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                </figure>
+              )}
+              <div class="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+                <h3 class="latin text-xl font-semibold leading-tight">{e.data.title}</h3>
+                <p class="line-clamp-2 text-small text-muted-foreground">{e.data.description}</p>
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}

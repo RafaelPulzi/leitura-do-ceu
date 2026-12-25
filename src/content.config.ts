@@ -28,8 +28,16 @@ const genus = z.enum([
 
 const layer = z.enum(['high', 'mid', 'low', 'vertical']);
 
+// Derive a locale-prefixed, path-based entry id (e.g. `en/stratus`, `pt/stratus`)
+// instead of the glob loader's default, which uses the frontmatter `slug` and so
+// collides across locales (both `stratus`). Per ADR-0005 the `slug` is the URL
+// slug within a locale (legitimately the same in PT and EN); the id must stay the
+// unique path. `entry` is the file path relative to `base`, e.g. `en/stratus.md`.
+const localePathId = ({ entry }: { entry: string }) =>
+  entry.replace(/^\.\//, '').replace(/\.[^./]+$/, '');
+
 const clouds = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/clouds' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/clouds', generateId: localePathId }),
   schema: z.object({
     title: z.string(),
     slug: z.string(),
@@ -53,17 +61,19 @@ const clouds = defineCollection({
     accessoryClouds: z.array(reference('accessoryClouds')).optional(),
     summary: z.string(),
     weatherReading: z.string().optional(),
+    // Controlled weather-reading theme for the catalog filter (ADR-0009).
+    weatherTheme: z.enum(['fair', 'changing', 'overcast', 'showers', 'storm']).optional(),
     photos: z.array(photo).min(1),
   }),
 });
 
 const skyOptics = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/sky-optics' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/sky-optics', generateId: localePathId }),
   schema: z.object({
     title: z.string(),
     slug: z.string(),
     translatedSlug: z.string(),
-    cause: z.enum(['refraction', 'reflection', 'diffraction', 'dispersion', 'interference']),
+    cause: z.enum(['refraction', 'reflection', 'diffraction', 'dispersion', 'scattering', 'interference']),
     agent: z.enum([
       'hexagonal-ice-plates',
       'hexagonal-ice-columns',
@@ -92,18 +102,51 @@ const modifier = z.object({
 });
 
 const varieties = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/varieties' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/varieties', generateId: localePathId }),
   schema: modifier,
 });
 
 const supplementaryFeatures = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/supplementary-features' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/supplementary-features', generateId: localePathId }),
   schema: modifier,
 });
 
 const accessoryClouds = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/accessory-clouds' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/accessory-clouds', generateId: localePathId }),
   schema: modifier,
+});
+
+// --- Teaching collections (ADR-0010) --------------------------------------
+// A lesson is not a specimen: it has no genus, no layer and no Latin name.
+// `order` is authored by hand because a sequence read out of order teaches the
+// wrong thing, so the alphabetical sort the catalog uses is not acceptable here.
+const lesson = {
+  title: z.string(),
+  slug: z.string(),
+  translatedSlug: z.string(),
+  summary: z.string(),
+  order: z.number().int(),
+  /** The forecast range the lesson serves, e.g. "0–2 h". Free text, localised. */
+  horizon: z.string().optional(),
+  relatedClouds: z.array(reference('clouds')).optional(),
+  relatedOptics: z.array(reference('skyOptics')).optional(),
+  photos: z.array(photo).optional(),
+};
+
+const skyReading = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/sky-reading', generateId: localePathId }),
+  schema: z.object({
+    ...lesson,
+    kind: z.enum(['principle', 'sequence', 'sign', 'safety']),
+  }),
+});
+
+const mapReading = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/map-reading', generateId: localePathId }),
+  schema: z.object({
+    ...lesson,
+    surface: z.enum(['synoptic', 'satellite', 'radar', 'sounding', 'model']),
+  }),
 });
 
 export const collections = {
@@ -112,4 +155,6 @@ export const collections = {
   varieties,
   supplementaryFeatures,
   accessoryClouds,
+  skyReading,
+  mapReading,
 };

@@ -1,0 +1,276 @@
+---
+// A single cloud's page body: a sky header with the name and Latin binomial, a
+// lead photo with attribution, a facts panel (layer, altitude, genus, species),
+// the article body, the weather-reading note, and the other clouds of the same
+// layer. Rendered inside BaseLayout by the per-locale [slug] routes.
+import type { ImageMetadata } from 'astro';
+import { getCollection, render } from 'astro:content';
+import { GENUS_SPANS } from '../lib/catalog/catalog';
+import { CLOUDS_SEGMENT, LAYER_STRINGS, WEATHER_THEME_LABELS, latinName } from '../lib/catalog/labels';
+import { CLOUD_DETAIL, LAYER_ALTITUDE } from '../lib/ui';
+import { MAPS_SEGMENT, READING_SEGMENT } from '../lib/reading';
+import { catalogHref, specialHref } from '../lib/paths';
+import { SPECIAL_KIND_LABELS, SPECIAL_UI } from '../lib/special';
+import type { CloudEntry } from '../lib/catalog/fixtures';
+
+interface Props {
+  locale: 'pt' | 'en';
+  entry: CloudEntry & { render?: unknown };
+}
+const { locale, entry } = Astro.props;
+const t = CLOUD_DETAIL[locale];
+const data = entry.data;
+const segment = CLOUDS_SEGMENT[locale];
+
+const { Content } = await render(entry as Parameters<typeof render>[0]);
+
+const latin = latinName(data.genus, data.species);
+const genusLatin = latinName(data.genus);
+const layerLabel = LAYER_STRINGS[locale][data.layer].label;
+const altitude = LAYER_ALTITUDE[data.layer];
+
+// Special clouds (those with a `specialKind`) belong to the Special-clouds
+// section, so their back link and related list point there rather than at the
+// altitude catalog.
+const special = SPECIAL_UI[locale];
+const isSpecial = Boolean(data.specialKind);
+const specialKind = data.specialKind ? SPECIAL_KIND_LABELS[locale][data.specialKind] : undefined;
+const backHref = isSpecial ? specialHref(locale) : catalogHref(locale);
+const backLabel = isSpecial ? special.back : t.back;
+
+// Lower layers this cloud's genus reaches into (ADR-0003), excluding its own.
+const alsoIn = (GENUS_SPANS[data.genus] ?? []).filter((l) => l !== data.layer);
+const alsoInNames = alsoIn.map((l) => LAYER_STRINGS[locale][l].label).join(', ');
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/clouds/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+function resolvePhoto(id: string, src: string): string | undefined {
+  const dir = id.split('/').slice(0, -1).join('/');
+  const file = src.replace(/^\.\//, '');
+  return images[`/src/content/clouds/${dir}/${file}`]?.default.src;
+}
+
+const photo = data.photos[0];
+const photoUrl = resolvePhoto(entry.id, photo.src);
+
+// Related clouds, same locale, excluding this one. A special cloud relates to
+// the OTHER special clouds (grouped by cause, not altitude); an ordinary cloud
+// relates to the others in its layer, with special clouds kept out so they only
+// surface in their own section.
+const all = await getCollection('clouds');
+const related = all
+  .filter(
+    (e) =>
+      e.id.startsWith(`${locale}/`) &&
+      e.id !== entry.id &&
+      (isSpecial ? Boolean(e.data.specialKind) : !e.data.specialKind && e.data.layer === data.layer),
+  )
+  .sort((a, b) => a.data.title.localeCompare(b.data.title));
+// Lessons that name this cloud (ADR-0010). The reference is authored once, in
+// the lesson's `relatedClouds`, and read back here — so a cloud page gains its
+// "where this fits" links without a single cross-reference maintained by hand.
+const lessonSections = [
+  { collection: 'skyReading' as const, segment: READING_SEGMENT[locale] },
+  { collection: 'mapReading' as const, segment: MAPS_SEGMENT[locale] },
+];
+const inContext: { title: string; summary: string; href: string }[] = [];
+for (const section of lessonSections) {
+  const lessons = await getCollection(section.collection);
+  for (const lesson of lessons) {
+    if (!lesson.id.startsWith(`${locale}/`)) continue;
+    const refs = (lesson.data as { relatedClouds?: { id: string }[] }).relatedClouds ?? [];
+    if (!refs.some((ref) => ref.id === entry.id)) continue;
+    inContext.push({
+      title: lesson.data.title,
+      summary: lesson.data.summary,
+      href: `/${locale}/${section.segment}/${lesson.data.slug}/`,
+    });
+  }
+}
+const inContextTitle =
+  locale === 'pt' ? 'Onde esta nuvem entra na leitura' : 'Where this cloud fits in the reading';
+
+const relatedTitle = isSpecial ? special.relatedTitle : t.relatedTitle;
+---
+
+<section class="sky-hero pb-12 pt-8 md:pb-16 md:pt-12">
+  <div class="sky-stack" data-sky="day" aria-hidden="true">
+    <div class="sky sky--dawn"></div>
+    <div class="sky sky--day"></div>
+    <div class="sky sky--dusk"></div>
+    <div class="sky sky--night"></div>
+  </div>
+  <div class="sky-hero__grain" aria-hidden="true"></div>
+
+  <div class="sky-hero__body shell-wide">
+    <a
+      href={backHref}
+      class="inline-flex min-h-11 items-center gap-2 text-small font-semibold text-sky-ink-muted transition-colors hover:text-sky-ink"
+    >
+      <span aria-hidden="true">&larr;</span>
+      {backLabel}
+    </a>
+
+    <h1 class="mt-3 text-title font-semibold text-sky-ink">{data.title}</h1>
+    <p class="latin mt-2 text-lede text-sky-ink">{latin}</p>
+
+    {alsoIn.length > 0 && (
+      <p class="mt-4 text-small font-semibold text-sky-ink-muted">
+        {t.alsoInLabel}: {alsoInNames}
+      </p>
+    )}
+  </div>
+</section>
+
+<div class="shell-wide grid gap-10 pb-6 pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+  <figure class="m-0 overflow-hidden rounded-2xl border border-border bg-card shadow-elev2">
+    {photoUrl && (
+      <img
+        src={photoUrl}
+        alt={photo.alt || t.photoAlt(data.title, latin)}
+        width={1200}
+        height={900}
+        class="aspect-[4/3] w-full object-cover"
+      />
+    )}
+    {(photo.caption || photo.author) && (
+      <figcaption class="flex flex-col gap-1 p-4 text-small text-muted-foreground">
+        {photo.caption && <span>{photo.caption}</span>}
+        {photo.author && (
+          <span class="text-micro">
+            {photo.author}
+            {photo.licenseSpdx && <> · {photo.licenseSpdx}</>}
+            {photo.sourceUrl && (
+              <>
+                {' · '}
+                <a href={photo.sourceUrl} class="underline hover:text-foreground" rel="nofollow noopener" target="_blank">Wikimedia Commons</a>
+              </>
+            )}
+          </span>
+        )}
+      </figcaption>
+    )}
+  </figure>
+
+  <div class="flex flex-col gap-7">
+    <dl class="grid gap-6 sm:grid-cols-2">
+      <div>
+        <dt class="eyebrow text-muted-foreground">{t.layerLabel}</dt>
+        <dd class="mt-1.5 font-semibold text-foreground">{layerLabel}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow text-muted-foreground">{t.altitudeLabel}</dt>
+        <dd class="mt-1.5 font-semibold tabular-nums text-foreground">{altitude}</dd>
+      </div>
+      <div>
+        <dt class="eyebrow text-muted-foreground">{t.genusLabel}</dt>
+        <dd class="mt-1.5 latin text-body text-foreground">{genusLatin}</dd>
+      </div>
+      {data.species && (
+        <div>
+          <dt class="eyebrow text-muted-foreground">{t.speciesLabel}</dt>
+          <dd class="mt-1.5 latin text-body text-foreground">{data.species}</dd>
+        </div>
+      )}
+    </dl>
+
+    <p class="text-lede text-muted-foreground">{data.summary}</p>
+
+    {(data.weatherTheme || data.weatherReading) && (
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="eyebrow text-muted-foreground">{t.weatherLabel}</p>
+          {data.weatherTheme && (
+            <span class="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-micro font-semibold text-secondary-foreground">
+              {WEATHER_THEME_LABELS[locale][data.weatherTheme]}
+            </span>
+          )}
+        </div>
+        {data.weatherReading && <p class="mt-2 font-semibold text-card-foreground">{data.weatherReading}</p>}
+      </div>
+    )}
+
+    {specialKind && (
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+        <p class="eyebrow text-muted-foreground">{special.originLabel}</p>
+        <p class="latin mt-1.5 text-body font-semibold text-card-foreground">{specialKind.name}</p>
+        <p class="mt-1 text-small text-muted-foreground">{specialKind.blurb}</p>
+        {(data.genitusFrom || data.mutatusFrom) && (
+          <dl class="mt-4 flex flex-col gap-2 text-small">
+            {data.genitusFrom && (
+              <div class="flex flex-wrap gap-x-2">
+                <dt class="font-semibold text-foreground">{special.genitusLabel}:</dt>
+                <dd class="text-muted-foreground">{data.genitusFrom}</dd>
+              </div>
+            )}
+            {data.mutatusFrom && (
+              <div class="flex flex-wrap gap-x-2">
+                <dt class="font-semibold text-foreground">{special.mutatusLabel}:</dt>
+                <dd class="text-muted-foreground">{data.mutatusFrom}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </div>
+    )}
+  </div>
+</div>
+
+<div class="shell-wide pt-6">
+  <div class="prose max-w-prose">
+    <Content />
+  </div>
+</div>
+
+{inContext.length > 0 && (
+  <section aria-labelledby="in-context-title" class="shell-wide pt-16">
+    <h2 id="in-context-title" class="text-section font-semibold">{inContextTitle}</h2>
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      {inContext.map((lesson) => (
+        <li class="h-full">
+          <a
+            href={lesson.href}
+            class="flex h-full flex-col gap-2 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2"
+          >
+            <h3 class="font-display text-xl font-semibold leading-tight">{lesson.title}</h3>
+            <p class="text-small text-muted-foreground">{lesson.summary}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+{related.length > 0 && (
+  <section aria-labelledby="related-title" class="shell-wide pt-16">
+    <h2 id="related-title" class="text-section font-semibold">{relatedTitle}</h2>
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      {related.map((e) => {
+        const rPhoto = resolvePhoto(e.id, e.data.photos[0].src);
+        return (
+          <li class="h-full">
+            <a
+              href={`/${locale}/${segment}/${e.data.slug}/`}
+              class="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2"
+            >
+              {rPhoto && (
+                <figure class="m-0 aspect-[4/3] overflow-hidden bg-muted">
+                  <img src={rPhoto} alt={e.data.photos[0].alt} loading="lazy" decoding="async" width={1200} height={900} class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                </figure>
+              )}
+              <div class="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+                <h3 class="font-display text-xl font-semibold leading-tight">{e.data.title}</h3>
+                <p class="latin text-small text-muted-foreground">{latinName(e.data.genus, e.data.species)}</p>
+                {e.data.weatherReading && (
+                  <p class="text-small text-muted-foreground">{e.data.weatherReading}</p>
+                )}
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
