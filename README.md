@@ -9,7 +9,7 @@ A free, open-source, bilingual (PT + EN) website that teaches people to identify
 ## Where to look
 
 - **Project glossary and terminology:** [`CONTEXT.md`](./CONTEXT.md)
-- **Architecture decisions:** [`docs/adr/`](./docs/adr/) — ADRs 0001–0012 cover the two-content-type split, Astro as the framework, altitude-first navigation, content granularity, URL routing, hosting, accessibility, the no-analytics stance, the weather-reading vocabulary, the two teaching collections, the live-weather source, and the mother-cloud forms.
+- **Architecture decisions:** [`docs/adr/`](./docs/adr/) — ADRs 0001–0013 cover the two-content-type split, Astro as the framework, altitude-first navigation, content granularity, URL routing, hosting, accessibility, the no-analytics stance, the weather-reading vocabulary, the two teaching collections, the live-weather source, the mother-cloud forms, and the clouds above the troposphere.
 - **Agent configuration:** [`CLAUDE.md`](./CLAUDE.md) and [`docs/agents/`](./docs/agents/)
 - **Content layout:** [`src/content/README.md`](./src/content/README.md)
 
@@ -26,7 +26,7 @@ Then open http://localhost:4321 — the local server redirects to `/pt/` or `/en
 
 ## Content model (one-paragraph summary)
 
-Seven Astro content collections. `clouds` and `sky-optics` are first-class specimens with their own pages. `varieties`, `supplementary-features` and `accessory-clouds` are shared registries referenced inline on cloud pages. `sky-reading` and `map-reading` hold *lessons* rather than specimens — no genus, no layer, ordered by hand (ADR-0010). Each content entry exists as two files, one per locale, paired by a `translatedSlug` field; builds fail on missing counterparts. See `src/content.config.ts` for the full schemas.
+Eight Astro content collections. `clouds` and `sky-optics` are first-class specimens with their own pages. `varieties`, `supplementary-features` and `accessory-clouds` are shared registries referenced inline on cloud pages. `above-troposphere` holds the two clouds that form outside the weather layer — no genus, no layer, no forecast (ADR-0013). `sky-reading` and `map-reading` hold *lessons* rather than specimens — no genus, no layer, ordered by hand (ADR-0010). Each content entry exists as two files, one per locale, paired by a `translatedSlug` field; builds fail on missing counterparts. See `src/content.config.ts` for the full schemas.
 
 ## Network requests
 

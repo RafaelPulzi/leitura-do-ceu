@@ -24,3 +24,7 @@ Thumbs.db
 
 # cloudflare
 .wrangler/
+
+# agent / local scratch
+.claude/
+*.zip

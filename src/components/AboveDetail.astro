@@ -1,0 +1,158 @@
+---
+// One above-the-troposphere cloud's page (ADR-0013).
+//
+// The chrome here is different from a tropospheric cloud's, because the useful
+// questions are different: not "what weather does it bring" — it brings none —
+// but how high, in what season, from what latitude, and at what hour the sky is
+// dark enough and the cloud still lit. Those four live in the aside, and the
+// recognised forms below them.
+import type { ImageMetadata } from 'astro';
+import { getCollection, render } from 'astro:content';
+import SkyCanvas from './SkyCanvas.astro';
+import {
+  ABOVE_SEGMENT,
+  ABOVE_UI,
+  altitudeRange,
+  SPHERE_LABELS,
+} from '../lib/above';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  locale: Locale;
+  entry: { id: string; data: Record<string, any>; body?: string };
+}
+const { locale, entry } = Astro.props;
+const data = entry.data;
+const t = ABOVE_UI[locale];
+const segment = ABOVE_SEGMENT[locale];
+const sphere = SPHERE_LABELS[locale][data.sphere as 'stratosphere' | 'mesosphere'];
+const { Content } = await render(entry as any);
+
+const photo = data.photos[0];
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/above-troposphere/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+const dir = entry.id.split('/').slice(0, -1).join('/');
+const photoUrl = images[`/src/content/above-troposphere/${dir}/${photo.src.replace(/^\.\//, '')}`]
+  ?.default.src;
+
+// Siblings, so the page is never a dead end. Two entries exist, so this is one
+// link — but it is derived, and stays right if a third is ever added.
+const all = await getCollection('aboveTroposphere');
+const siblings = all
+  .filter((e) => e.id.startsWith(`${locale}/`) && e.id !== entry.id)
+  .sort((a, b) => (a.data as any).order - (b.data as any).order);
+
+const facts = [
+  { label: t.altitudeLabel, value: altitudeRange(data.altitudeKm) },
+  { label: t.seasonLabel, value: data.season },
+  { label: t.latitudesLabel, value: data.latitudes },
+  { label: t.whenLabel, value: data.whenToLook },
+];
+---
+
+<section aria-labelledby="above-entry-title" class="sky-hero pb-12 pt-10 md:pb-16 md:pt-14">
+  <SkyCanvas />
+  <div class="sky-hero__grain" aria-hidden="true"></div>
+  <div class="sky-hero__body shell-wide">
+    <p class="eyebrow text-sky-ink-muted">
+      {sphere.name} · {altitudeRange(data.altitudeKm)}
+    </p>
+    <h1 id="above-entry-title" class="mt-3 text-title font-semibold text-balance text-sky-ink">
+      {data.title}
+    </h1>
+    <p class="mt-4 max-w-prose text-lede text-sky-ink">{data.summary}</p>
+  </div>
+</section>
+
+<div class="shell-wide grid gap-10 pb-6 pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+  <figure class="m-0 overflow-hidden rounded-2xl border border-border bg-card shadow-elev2">
+    {photoUrl && (
+      <img
+        src={photoUrl}
+        alt={photo.alt}
+        width={1200}
+        height={900}
+        class="aspect-[4/3] w-full object-cover"
+      />
+    )}
+    <figcaption class="flex flex-col gap-1 p-4 text-small text-muted-foreground">
+      {photo.caption && <span>{photo.caption}</span>}
+      {photo.author && (
+        <span class="text-micro">
+          {photo.author}
+          {photo.licenseSpdx && <> · {photo.licenseSpdx}</>}
+          {photo.sourceUrl && (
+            <>
+              {' · '}
+              <a
+                href={photo.sourceUrl}
+                class="underline hover:text-foreground"
+                rel="nofollow noopener"
+                target="_blank"
+              >
+                Wikimedia Commons
+              </a>
+            </>
+          )}
+        </span>
+      )}
+    </figcaption>
+  </figure>
+
+  <div class="flex flex-col gap-5">
+    <div class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+      <dl class="flex flex-col gap-4 text-small">
+        {facts.map((fact) => (
+          <div>
+            <dt class="eyebrow text-muted-foreground">{fact.label}</dt>
+            <dd class="mt-1 text-card-foreground">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    {/* The standing caveat, repeated on every entry rather than only on the
+        browse: a reader arriving from search has not seen the browse. */}
+    <p class="rounded-2xl border border-border bg-muted/40 p-5 text-small text-muted-foreground">
+      {t.notWeather}
+    </p>
+  </div>
+</div>
+
+<div class="shell-wide pb-24">
+  <div class="prose max-w-prose">
+    <Content />
+  </div>
+
+  {data.forms && data.forms.length > 0 && (
+    <section class="pt-14" aria-labelledby="above-forms">
+      <h2 id="above-forms" class="border-t border-border pt-8 text-section font-semibold">
+        {t.formsTitle}
+      </h2>
+      <dl class="mt-5 grid gap-5 sm:grid-cols-2">
+        {data.forms.map((form: { name: string; blurb: string }) => (
+          <div class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+            <dt class="font-display text-lg font-semibold text-card-foreground">{form.name}</dt>
+            <dd class="mt-2 text-small text-muted-foreground">{form.blurb}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+
+  <nav class="mt-14 flex flex-wrap gap-4 border-t border-border pt-8" aria-label={t.navLabel}>
+    <a href={`/${locale}/${segment}/`} class="inline-flex min-h-11 items-center text-small font-semibold text-primary hover:underline">
+      {t.back}
+    </a>
+    {siblings.map((s) => (
+      <a
+        href={`/${locale}/${segment}/${(s.data as any).slug}/`}
+        class="inline-flex min-h-11 items-center text-small font-semibold text-primary hover:underline"
+      >
+        {(s.data as any).title}
+      </a>
+    ))}
+  </nav>
+</div>

@@ -1,0 +1,79 @@
+---
+// A static, linear 0–90 km scale (ADR-0013). Linear on purpose: a log scale
+// would make the troposphere look comparable to the mesosphere, and the single
+// thing this figure exists to say is that it is not. No JavaScript — the bar is
+// two absolutely positioned bands and a list of ticks.
+import {
+  ABOVE_UI,
+  altitudeRange,
+  scalePercent,
+  SCALE_TOP_KM,
+  TROPOSPHERE_TOP_KM,
+  type Sphere,
+} from '../lib/above';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Band {
+  title: string;
+  altitudeKm: { min: number; max: number };
+  sphere: Sphere;
+  href: string;
+}
+
+interface Props {
+  locale: Locale;
+  bands: Band[];
+}
+const { locale, bands } = Astro.props;
+const t = ABOVE_UI[locale];
+---
+
+<figure class="m-0 rounded-2xl border border-border bg-card p-5 shadow-elev1 sm:p-6">
+  <figcaption class="eyebrow text-muted-foreground">{t.scaleTitle}</figcaption>
+
+  <div class="mt-5 flex gap-5">
+    {/* The bar itself. aria-hidden: every value in it is also in the list
+        beside it, so a screen reader is not made to parse a picture. */}
+    <div
+      class="relative h-72 w-10 shrink-0 overflow-hidden rounded-lg border border-border bg-gradient-to-t from-sky-200 via-sky-500 to-slate-900 dark:from-sky-900 dark:via-sky-700 dark:to-slate-950"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-x-0 bottom-0 border-t border-foreground/40 bg-foreground/15"
+        style={`height: ${scalePercent(TROPOSPHERE_TOP_KM)}%`}
+      >
+      </div>
+      {
+        bands.map((band) => (
+          <div
+            class="absolute inset-x-0 border-y border-amber-300 bg-amber-200/80"
+            style={`bottom: ${scalePercent(band.altitudeKm.min)}%; height: ${Math.max(
+              1.2,
+              scalePercent(band.altitudeKm.max) - scalePercent(band.altitudeKm.min),
+            )}%`}
+          />
+        ))
+      }
+    </div>
+
+    <ol class="flex h-72 flex-1 flex-col-reverse justify-between text-small">
+      <li class="text-muted-foreground">
+        <span class="font-semibold text-foreground">0–{TROPOSPHERE_TOP_KM} km</span>
+        <span class="block">{t.scaleTroposphere}</span>
+      </li>
+      {
+        bands.map((band) => (
+          <li>
+            <a href={band.href} class="font-semibold text-primary hover:underline">
+              {band.title}
+            </a>
+            <span class="block text-muted-foreground">{altitudeRange(band.altitudeKm)}</span>
+          </li>
+        ))
+      }
+      <li class="text-micro uppercase tracking-wide text-muted-foreground">{SCALE_TOP_KM} km</li>
+    </ol>
+  </div>
+
+  <p class="mt-5 text-small text-muted-foreground">{t.scaleCaption}</p>
+</figure>
