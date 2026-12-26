@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { shareImage } from '../../../lib/content-images';
 import CloudDetail from '../../../components/CloudDetail.astro';
 import { BRAND } from '../../../lib/ui';
 
@@ -17,6 +18,9 @@ const ptHref = `/pt/nuvens/${entry.data.translatedSlug}/`;
 const enHref = `/en/clouds/${entry.data.slug}/`;
 // A special cloud belongs to the Special-clouds section — highlight it there.
 const activeNav = entry.data.specialKind ? 'special' : 'catalog';
+// The social card is the entry's own photo (ADR-0014).
+const sharePhoto = (entry.data.photos ?? [])[0];
+const shareImg = sharePhoto ? await shareImage('clouds', entry.id, sharePhoto.src) : undefined;
 ---
 
 <BaseLayout
@@ -26,6 +30,9 @@ const activeNav = entry.data.specialKind ? 'special' : 'catalog';
   ptHref={ptHref}
   enHref={enHref}
   activeNav={activeNav}
+  shareTitle={entry.data.title}
+  shareImage={shareImg}
+  shareImageAlt={sharePhoto?.alt}
 >
   <CloudDetail locale={lang} entry={entry} />
 </BaseLayout>

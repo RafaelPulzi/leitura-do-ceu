@@ -9,7 +9,7 @@ A free, open-source, bilingual (PT + EN) website that teaches people to identify
 ## Where to look
 
 - **Project glossary and terminology:** [`CONTEXT.md`](./CONTEXT.md)
-- **Architecture decisions:** [`docs/adr/`](./docs/adr/) — ADRs 0001–0013 cover the two-content-type split, Astro as the framework, altitude-first navigation, content granularity, URL routing, hosting, accessibility, the no-analytics stance, the weather-reading vocabulary, the two teaching collections, the live-weather source, the mother-cloud forms, and the clouds above the troposphere.
+- **Architecture decisions:** [`docs/adr/`](./docs/adr/) — ADRs 0001–0014 cover the two-content-type split, Astro as the framework, altitude-first navigation, content granularity, URL routing, hosting, accessibility, the no-analytics stance, the weather-reading vocabulary, the two teaching collections, the live-weather source, the mother-cloud forms, the clouds above the troposphere, and sharing and discovery metadata.
 - **Agent configuration:** [`CLAUDE.md`](./CLAUDE.md) and [`docs/agents/`](./docs/agents/)
 - **Content layout:** [`src/content/README.md`](./src/content/README.md)
 

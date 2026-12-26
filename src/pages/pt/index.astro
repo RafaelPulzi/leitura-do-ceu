@@ -1,9 +1,19 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { shareImage } from '../../lib/content-images';
 import Landing from '../../components/Landing.astro';
 import { BRAND, LANDING_HERO } from '../../lib/ui';
 
 const lang = 'pt' as const;
+
+// The share card for the most-pasted URL on the site. A cumulonimbus is the
+// cloud anyone recognises, and its alt text is already written in this locale
+// (ADR-0014).
+const hero = (await getCollection('clouds')).find((e) => e.id === `${lang}/cumulonimbus`);
+const sharePhoto = hero?.data.photos[0];
+const shareImg =
+  hero && sharePhoto ? await shareImage('clouds', hero.id, sharePhoto.src) : undefined;
 ---
 
 <BaseLayout
@@ -13,6 +23,8 @@ const lang = 'pt' as const;
   ptHref="/pt/"
   enHref="/en/"
   activeNav="home"
+  shareImage={shareImg}
+  shareImageAlt={sharePhoto?.alt}
 >
   <Landing lang={lang} />
 </BaseLayout>

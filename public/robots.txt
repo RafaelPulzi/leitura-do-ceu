@@ -1,0 +1,7 @@
+# Leitura do céu — an open cloud field guide. Everything here is meant to be
+# found and read; nothing is private and there is no account area to protect
+# (ADR-0008: no analytics, no accounts).
+User-agent: *
+Allow: /
+
+Sitemap: https://leitura-do-ceu.pages.dev/sitemap.xml
