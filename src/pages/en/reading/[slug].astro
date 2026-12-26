@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { shareImage } from '../../../lib/content-images';
 import LessonDetail from '../../../components/LessonDetail.astro';
 
 export async function getStaticPaths() {
@@ -12,6 +13,9 @@ export async function getStaticPaths() {
 
 const lang = 'en' as const;
 const { entry } = Astro.props;
+// The social card is the entry's own photo (ADR-0014).
+const sharePhoto = (entry.data.photos ?? [])[0];
+const shareImg = sharePhoto ? await shareImage('sky-reading', entry.id, sharePhoto.src) : undefined;
 ---
 
 <BaseLayout
@@ -21,6 +25,9 @@ const { entry } = Astro.props;
   ptHref={`/pt/leitura/${entry.data.translatedSlug}/`}
   enHref={`/en/reading/${entry.data.slug}/`}
   activeNav="reading"
+  shareTitle={entry.data.title}
+  shareImage={shareImg}
+  shareImageAlt={sharePhoto?.alt}
 >
   <LessonDetail locale={lang} section="sky" entry={entry} />
 </BaseLayout>
