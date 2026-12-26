@@ -9,7 +9,8 @@
 //
 // ── Single file ───────────────────────────────────────────────────────────
 //   node scripts/fetch-commons.mjs "File:Name.jpg" <slug> [options]
-//     --collection clouds|sky-optics   target collection (default: clouds)
+//     --collection <name>              target collection (default: clouds);
+//                                      see COLLECTIONS below for the full list
 //     --locales pt,en                  locale dirs (default: pt,en)
 //     --width 1600                     max width/height px (default: 1600)
 //     --quality 80                     JPEG quality (default: 80)
@@ -33,7 +34,14 @@ import process from 'node:process';
 
 const API = 'https://commons.wikimedia.org/w/api.php';
 const UA = 'LeituraDoCeu/0.1 (educational cloud field guide; +https://leitura-do-ceu.pages.dev)';
-const COLLECTIONS = ['clouds', 'sky-optics', 'varieties', 'supplementary-features', 'accessory-clouds'];
+const COLLECTIONS = [
+  'clouds',
+  'sky-optics',
+  'varieties',
+  'supplementary-features',
+  'accessory-clouds',
+  'above-troposphere',
+];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -55,12 +63,15 @@ function cleanAuthor(raw) {
   ) || a.match(/^\s*(?:photo|image|picture)\s+by\s+([^.,;|]+)/i);
   if (attributed) a = attributed[1];
 
+  // Wiki autonumber footnotes ("Martin Koitmäe [1]") are link markers, not names.
+  a = a.replace(/\s*\[\d+\]/g, '');
+
   // Leading gallery/boilerplate openers, which never precede a bare name.
   a = a.replace(/^(?:another one of my pictures|more of my work|see also|my other photos)\s*:?\s*/i, '');
 
   // Trailing boilerplate: everything from the first notice-like phrase on.
   a = a.split(
-    /\s+(?:and\s+(?:released|licen[cs]ed|published)\b|This\s+(?:image|file|photograph|picture)\b|Email\b|Also see\b|Please\b|If you\b|Attribution\b|Licen[cs]ed?\b|https?:\/\/)/i,
+    /\s+(?:and\s+(?:released|licen[cs]ed|published)\b|At Commons\b|This\s+(?:image|file|photograph|picture)\b|Email\b|Also see\b|Please\b|If you\b|Attribution\b|Licen[cs]ed?\b|https?:\/\/)/i,
   )[0];
 
   a = a.replace(/^[\s:,-]+/, '').replace(/[\s.,;:-]+$/, '').trim();
@@ -213,7 +224,18 @@ function yamlField(key, value) {
   if (Array.isArray(value)) {
     if (value.length === 0) return '';
     const plain = PLAIN_ARRAY_KEYS.has(key);
-    const items = value.map((v) => `  - ${plain ? v : q(v)}`).join('\n');
+    const items = value
+      .map((v) => {
+        // A list of mappings, e.g. `forms: [{ name, blurb }]`. Without this
+        // branch each item was written as the string "[object Object]".
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          return Object.entries(v)
+            .map(([k, vv], i) => `  ${i === 0 ? '- ' : '  '}${k}: ${scalar(k, vv)}`)
+            .join('\n');
+        }
+        return `  - ${plain ? v : q(v)}`;
+      })
+      .join('\n');
     return `${key}:\n${items}\n`;
   }
   // A nested object becomes an indented block. Without this a manifest field

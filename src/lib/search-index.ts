@@ -11,6 +11,7 @@ import { FEATURES_SEGMENT } from './features';
 import { ACCESSORY_SEGMENT } from './accessory';
 import { MAPS_SEGMENT, READING_SEGMENT } from './reading';
 import { motherSuffix } from './mother';
+import { ABOVE_SEGMENT } from './above';
 import type { SearchDoc } from './search';
 
 /** Entries of one locale only; the id is `<locale>/<slug>` (see content.config). */
@@ -42,6 +43,9 @@ export async function buildSearchIndex(locale: Locale): Promise<SearchDoc[]> {
       .filter(Boolean)
       .join(' ');
     push('cloud', CLOUDS_SEGMENT[locale], e.data, latin);
+  }
+  for (const e of mine(await getCollection('aboveTroposphere'), locale)) {
+    push('above', ABOVE_SEGMENT[locale], e.data);
   }
   for (const e of mine(await getCollection('skyOptics'), locale)) {
     push('optic', OPTICS_SEGMENT[locale], e.data);

@@ -125,6 +125,37 @@ const accessoryClouds = defineCollection({
   schema: modifier,
 });
 
+// --- Clouds above the troposphere (ADR-0013) ------------------------------
+// These are not in the `clouds` collection because they are not WMO genera:
+// they have no genus, no species, no altitude layer in the tropospheric sense,
+// and they forecast no weather at all. Forcing them into `genus` would mean
+// widening an enum that is deliberately exactly the ten the WMO defines.
+const aboveTroposphere = defineCollection({
+  loader: glob({
+    pattern: '**/*.md',
+    base: './src/content/above-troposphere',
+    generateId: localePathId,
+  }),
+  schema: z.object({
+    title: z.string(),
+    slug: z.string(),
+    translatedSlug: z.string(),
+    summary: z.string(),
+    /** Which shell of the atmosphere it forms in. Drives the browse grouping. */
+    sphere: z.enum(['stratosphere', 'mesosphere']),
+    /** Real altitude in kilometres — the whole point of the section. */
+    altitudeKm: z.object({ min: z.number(), max: z.number() }),
+    order: z.number().int(),
+    /** Localised free text: when in the year, and from where, it is visible. */
+    season: z.string(),
+    latitudes: z.string(),
+    whenToLook: z.string(),
+    /** The recognised forms, e.g. PSC Type I / II, NLC veils / bands. */
+    forms: z.array(z.object({ name: z.string(), blurb: z.string() })).optional(),
+    photos: z.array(photo).min(1),
+  }),
+});
+
 // --- Teaching collections (ADR-0010) --------------------------------------
 // A lesson is not a specimen: it has no genus, no layer and no Latin name.
 // `order` is authored by hand because a sequence read out of order teaches the
@@ -164,6 +195,7 @@ export const collections = {
   varieties,
   supplementaryFeatures,
   accessoryClouds,
+  aboveTroposphere,
   skyReading,
   mapReading,
 };

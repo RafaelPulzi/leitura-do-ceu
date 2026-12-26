@@ -22,6 +22,7 @@ export type SearchSection =
   | 'variety'
   | 'feature'
   | 'accessory'
+  | 'above'
   | 'reading'
   | 'map';
 
@@ -42,6 +43,7 @@ export const SECTION_LABELS: Record<Locale, Record<SearchSection, string>> = {
     variety: 'Variedade',
     feature: 'Característica',
     accessory: 'Acessória',
+    above: 'Além da troposfera',
     reading: 'Leitura do céu',
     map: 'Mapas',
   },
@@ -51,6 +53,7 @@ export const SECTION_LABELS: Record<Locale, Record<SearchSection, string>> = {
     variety: 'Variety',
     feature: 'Feature',
     accessory: 'Accessory',
+    above: 'Above the troposphere',
     reading: 'Sky-reading',
     map: 'Maps',
   },

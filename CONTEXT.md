@@ -30,6 +30,7 @@ This file is a glossary and only a glossary — no implementation details, no ro
 - **Variety** — a modifier describing arrangement or transparency (e.g., *intortus*, *undulatus*, *radiatus*, *lacunosus*, *duplicatus*, *translucidus*, *opacus*). Multiple varieties may apply to a single cloud simultaneously.
 - **Supplementary feature** — a secondary feature attached to a cloud (e.g., *mamma*, *incus*, *arcus*, *tuba*, *virga*, *praecipitatio*, *cavum*, *murus*, *cauda*).
 - **Accessory cloud** — a smaller cloud associated with a larger parent cloud (e.g., *pannus*, *pileus*, *velum*, *flumen*).
+- **Above the troposphere** — the two clouds that form outside the weather layer: **nacreous** (stratosphere, 15–25 km) and **noctilucent** (mesosphere, 76–85 km). They have no genus and forecast nothing.
 - **Mother cloud** — the predecessor cloud a new one developed from. Expressed as **genitus** (born from a part of the mother cloud) or **mutatus** (transformed from the whole of the mother cloud).
 - **Special cloud** — a cloud formed by specific non-ordinary causes (e.g., *flammagenitus* from wildfires, *homogenitus* from human activity such as contrails, *silvagenitus* from forests, *cataractagenitus* from waterfalls).
 

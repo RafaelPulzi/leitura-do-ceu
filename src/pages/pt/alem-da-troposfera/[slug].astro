@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AboveDetail from '../../../components/AboveDetail.astro';
+import { ABOVE_SEGMENT } from '../../../lib/above';
+
+export async function getStaticPaths() {
+  const all = await getCollection('aboveTroposphere');
+  return all
+    .filter((entry) => entry.id.startsWith('pt/'))
+    .map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const lang = 'pt' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${entry.data.title} — Leitura do céu`}
+  description={entry.data.summary}
+  ptHref={`/pt/${ABOVE_SEGMENT.pt}/${entry.data.slug}/`}
+  enHref={`/en/${ABOVE_SEGMENT.en}/${entry.data.translatedSlug}/`}
+  activeNav="above"
+>
+  <AboveDetail locale={lang} entry={entry} />
+</BaseLayout>

@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AboveBrowse from '../../../components/AboveBrowse.astro';
+import { ABOVE_UI } from '../../../lib/above';
+
+const lang = 'pt' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${ABOVE_UI.pt.heading} — Leitura do céu`}
+  description={ABOVE_UI.pt.lede}
+  ptHref="/pt/alem-da-troposfera/"
+  enHref="/en/above-the-troposphere/"
+  activeNav="above"
+>
+  <AboveBrowse locale={lang} />
+</BaseLayout>

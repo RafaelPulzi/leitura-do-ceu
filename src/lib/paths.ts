@@ -12,6 +12,7 @@ import { ACCESSORY_SEGMENT } from './accessory';
 import { SPECIAL_SEGMENT } from './special';
 import { MAPS_SEGMENT, NOW_SEGMENT, READING_SEGMENT } from './reading';
 import { MOTHER_SEGMENT } from './mother';
+import { ABOVE_SEGMENT } from './above';
 
 /** The per-locale home URL, e.g. `/pt/`. */
 export const homeHref = (locale: Locale): string => `/${locale}/`;
@@ -63,3 +64,7 @@ export const nowHref = (locale: Locale): string =>
 /** The per-locale mother-clouds URL, e.g. `/pt/nuvens-mae/` (ADR-0012). */
 export const motherHref = (locale: Locale): string =>
   `/${locale}/${MOTHER_SEGMENT[locale]}/`;
+
+/** The per-locale above-the-troposphere URL, e.g. `/pt/alem-da-troposfera/` (ADR-0013). */
+export const aboveHref = (locale: Locale): string =>
+  `/${locale}/${ABOVE_SEGMENT[locale]}/`;
