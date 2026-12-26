@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MotherBrowse from '../../../components/MotherBrowse.astro';
+import { MOTHER_UI } from '../../../lib/mother';
+
+const lang = 'pt' as const;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${MOTHER_UI.pt.heading} — Leitura do céu`}
+  description={MOTHER_UI.pt.lede}
+  ptHref="/pt/nuvens-mae/"
+  enHref="/en/mother-clouds/"
+  activeNav="mother"
+>
+  <MotherBrowse locale={lang} />
+</BaseLayout>

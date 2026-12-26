@@ -1,0 +1,126 @@
+---
+// The mother-clouds browse for one locale (ADR-0012): a sky header, a note on
+// why genitus leads, then one section per MOTHER genus, top of the sky
+// downward. Each card links to the ordinary cloud detail page — a mother-cloud
+// form is a real `clouds` entry, grouped here by where it came from rather than
+// by how high it is. Mirrors SpecialBrowse's card markup.
+import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
+import SkyCanvas from './SkyCanvas.astro';
+import { CLOUDS_SEGMENT, latinName } from '../lib/catalog/labels';
+import {
+  buildMotherModel,
+  motherSuffix,
+  MOTHER_UI,
+  RELATION_LABELS,
+  type MotherCloudEntry,
+} from '../lib/mother';
+import type { Locale } from '../lib/catalog/fixtures';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = MOTHER_UI[locale];
+const segment = CLOUDS_SEGMENT[locale];
+const relations = RELATION_LABELS[locale];
+
+const all = (await getCollection('clouds')) as unknown as MotherCloudEntry[];
+const groups = buildMotherModel(all, locale);
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/content/clouds/**/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+function resolvePhoto(id: string, src: string): string | undefined {
+  const dir = id.split('/').slice(0, -1).join('/');
+  const file = src.replace(/^\.\//, '');
+  return images[`/src/content/clouds/${dir}/${file}`]?.default.src;
+}
+
+const cardClass =
+  'group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-elev1 transition-shadow hover:shadow-elev2';
+---
+
+<section aria-labelledby="mother-title" class="sky-hero pb-12 pt-10 md:pb-16 md:pt-14">
+  <SkyCanvas />
+  <div class="sky-hero__grain" aria-hidden="true"></div>
+  <div class="sky-hero__body shell-wide">
+    <p class="eyebrow text-sky-ink-muted">{t.navLabel}</p>
+    <h1 id="mother-title" class="mt-3 text-title font-semibold text-balance text-sky-ink">{t.heading}</h1>
+    <p class="mt-4 max-w-prose text-lede text-sky-ink">{t.lede}</p>
+  </div>
+</section>
+
+<div class="shell-wide pb-24 pt-14 md:pt-20">
+  {/* The two suffixes, explained once, before any example. Without this the
+      group headings below are just Latin. */}
+  <dl class="grid max-w-4xl gap-5 sm:grid-cols-2">
+    {
+      (['genitus', 'mutatus'] as const).map((relation) => (
+        <div class="rounded-2xl border border-border bg-card p-5 shadow-elev1">
+          <dt class="latin font-display text-xl font-semibold text-card-foreground">
+            -{relations[relation].name}
+          </dt>
+          <dd class="mt-2 text-small text-muted-foreground">{relations[relation].blurb}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="mt-5 max-w-prose text-small text-muted-foreground">{t.mutatusNote}</p>
+
+  {
+    groups.map((group) => (
+      <section class="pt-14" aria-labelledby={`mother-${group.mother}`}>
+        <header class="border-t border-border pt-8">
+          <h2 id={`mother-${group.mother}`} class="text-section font-semibold">
+            {t.groupHeading(latinName(group.mother))}
+          </h2>
+          <p class="mt-2 max-w-prose text-lede text-muted-foreground">
+            <a href={`/${locale}/${segment}/${group.mother}/`} class="underline hover:text-foreground">
+              {t.motherLinkLabel}
+            </a>
+          </p>
+        </header>
+        <ul class="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {group.clouds.map((cloud) => {
+            const photo = cloud.data.photos[0];
+            const photoUrl = resolvePhoto(cloud.id, photo.src);
+            const relation = cloud.data.motherCloud!.relation;
+            return (
+              <li class="h-full">
+                <a href={`/${locale}/${segment}/${cloud.data.slug}/`} class={cardClass}>
+                  {photoUrl && (
+                    <figure class="m-0 aspect-[4/3] overflow-hidden bg-muted">
+                      <img
+                        src={photoUrl}
+                        alt={photo.alt}
+                        loading="lazy"
+                        decoding="async"
+                        width={1200}
+                        height={900}
+                        class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
+                    </figure>
+                  )}
+                  <div class="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+                    {/* The suffix is spelled by `motherSuffix`, never typed into
+                        an entry, so one mother can never appear two ways. */}
+                    <p class="latin text-micro font-semibold uppercase text-muted-foreground">
+                      -{motherSuffix(cloud.data.motherCloud!.genus, relation)}
+                    </p>
+                    <h3 class="font-display text-xl font-semibold leading-tight">{cloud.data.title}</h3>
+                    <p class="latin text-small text-muted-foreground">
+                      {latinName(cloud.data.genus, cloud.data.species)}
+                    </p>
+                    <p class="line-clamp-3 text-small text-muted-foreground">{cloud.data.summary}</p>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  }
+</div>

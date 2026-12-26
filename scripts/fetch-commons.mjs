@@ -38,10 +38,32 @@ const COLLECTIONS = ['clouds', 'sky-optics', 'varieties', 'supplementary-feature
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
-/** Many Commons `Artist` fields trail a paragraph of boilerplate; keep the name. */
+/**
+ * Many Commons `Artist` fields are a whole template, not a name: a gallery of
+ * the photographer's other work, a licence notice, a mail address. Taking the
+ * first words blindly produced credits like "Another one of my pictures: This
+ * photograph was taken by Medium69…" — a wrong name is worse than no name, so
+ * this pulls the attribution out of the phrasings those templates actually use,
+ * and refuses anything that still looks like prose.
+ */
 function cleanAuthor(raw) {
-  let a = strip(raw).split(/\s+(?:This\s+(?:image|file)\b|Email\b|Also see\b|https?:\/\/)/i)[0];
-  a = a.replace(/\s*\.\s*$/, '').trim();
+  let a = strip(raw);
+
+  // "…was taken by <name>", "Photo by <name>", "© <name>": the name follows.
+  const attributed = a.match(
+    /(?:photograph|picture|image|photo|file)?\s*(?:was\s+)?(?:taken|created|made|produced)\s+by\s+([^.,;|]+)/i,
+  ) || a.match(/^\s*(?:photo|image|picture)\s+by\s+([^.,;|]+)/i);
+  if (attributed) a = attributed[1];
+
+  // Leading gallery/boilerplate openers, which never precede a bare name.
+  a = a.replace(/^(?:another one of my pictures|more of my work|see also|my other photos)\s*:?\s*/i, '');
+
+  // Trailing boilerplate: everything from the first notice-like phrase on.
+  a = a.split(
+    /\s+(?:and\s+(?:released|licen[cs]ed|published)\b|This\s+(?:image|file|photograph|picture)\b|Email\b|Also see\b|Please\b|If you\b|Attribution\b|Licen[cs]ed?\b|https?:\/\/)/i,
+  )[0];
+
+  a = a.replace(/^[\s:,-]+/, '').replace(/[\s.,;:-]+$/, '').trim();
   return a.length > 80 ? `${a.slice(0, 80).trim()}…` : a;
 }
 
@@ -193,6 +215,15 @@ function yamlField(key, value) {
     const plain = PLAIN_ARRAY_KEYS.has(key);
     const items = value.map((v) => `  - ${plain ? v : q(v)}`).join('\n');
     return `${key}:\n${items}\n`;
+  }
+  // A nested object becomes an indented block. Without this a manifest field
+  // like `motherCloud: { genus, relation }` was written as "[object Object]"
+  // and only failed later, in `astro check`, as a schema error.
+  if (value && typeof value === 'object') {
+    const lines = Object.entries(value)
+      .map(([k, v]) => `  ${k}: ${scalar(k, v)}`)
+      .join('\n');
+    return `${key}:\n${lines}\n`;
   }
   return `${key}: ${scalar(key, value)}\n`;
 }

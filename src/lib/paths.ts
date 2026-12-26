@@ -11,6 +11,7 @@ import { FEATURES_SEGMENT } from './features';
 import { ACCESSORY_SEGMENT } from './accessory';
 import { SPECIAL_SEGMENT } from './special';
 import { MAPS_SEGMENT, NOW_SEGMENT, READING_SEGMENT } from './reading';
+import { MOTHER_SEGMENT } from './mother';
 
 /** The per-locale home URL, e.g. `/pt/`. */
 export const homeHref = (locale: Locale): string => `/${locale}/`;
@@ -58,3 +59,7 @@ export const mapsHref = (locale: Locale): string =>
 /** The per-locale live-weather URL, e.g. `/pt/agora/`, `/en/now/` (ADR-0011). */
 export const nowHref = (locale: Locale): string =>
   `/${locale}/${NOW_SEGMENT[locale]}/`;
+
+/** The per-locale mother-clouds URL, e.g. `/pt/nuvens-mae/` (ADR-0012). */
+export const motherHref = (locale: Locale): string =>
+  `/${locale}/${MOTHER_SEGMENT[locale]}/`;

@@ -45,6 +45,15 @@ const clouds = defineCollection({
     genus,
     species: z.string().optional(),
     layer,
+    // The WMO mother-cloud forms (ADR-0012). Structured, not free text, and
+    // locale-neutral: the browse groups by `genus` and the detail page links
+    // straight to the mother's own entry.
+    motherCloud: z
+      .object({
+        genus,
+        relation: z.enum(['genitus', 'mutatus']),
+      })
+      .optional(),
     genitusFrom: z.string().optional(),
     mutatusFrom: z.string().optional(),
     specialKind: z
